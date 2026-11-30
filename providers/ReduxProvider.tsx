@@ -3,7 +3,7 @@
 import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
 import { store, persistor } from "@/store/store";
-import { Spinner } from "@/components/ui/Spinner";
+import { AppSplash } from "@/components/layout/AppSplash";
 
 interface ReduxProviderProps {
   children: React.ReactNode;
@@ -12,11 +12,7 @@ interface ReduxProviderProps {
 export const ReduxProvider = ({ children }: ReduxProviderProps) => (
   <Provider store={store}>
     <PersistGate
-      loading={
-        <div className="flex h-screen items-center justify-center">
-          <Spinner size="lg" />
-        </div>
-      }
+      loading={<AppSplash />}
       persistor={persistor}
     >
       {children}

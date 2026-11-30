@@ -1,5 +1,12 @@
 import { cn } from "@/lib/utils";
+import { ChevronDown } from "lucide-react";
 import { type SelectHTMLAttributes, forwardRef } from "react";
+import {
+  FIELD_BASE_CLASSES,
+  FIELD_ERROR_CLASSES,
+  FIELD_ERROR_TEXT_CLASSES,
+  FIELD_LABEL_CLASSES,
+} from "./field.styles";
 
 interface SelectOption {
   label: string;
@@ -20,42 +27,40 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label
-            htmlFor={selectId}
-            className="text-sm font-medium text-[var(--color-foreground)]"
-          >
+          <label htmlFor={selectId} className={FIELD_LABEL_CLASSES}>
             {label}
           </label>
         )}
-        <select
-          ref={ref}
-          id={selectId}
-          className={cn(
-            "h-10 w-full rounded-lg border px-3 text-sm",
-            "bg-[var(--color-surface)] text-[var(--color-foreground)]",
-            "border-[var(--color-border)]",
-            "transition-colors duration-150 cursor-pointer",
-            "focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent",
-            "disabled:opacity-50 disabled:cursor-not-allowed",
-            error && "border-[var(--color-danger)]",
-            className
-          )}
-          {...props}
-        >
-          {placeholder && (
-            <option value="" disabled>
-              {placeholder}
-            </option>
-          )}
-          {options.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-        {error && (
-          <p className="text-xs text-[var(--color-danger)]">{error}</p>
-        )}
+        <div className="relative">
+          <select
+            ref={ref}
+            id={selectId}
+            aria-invalid={error ? true : undefined}
+            className={cn(
+              FIELD_BASE_CLASSES,
+              "cursor-pointer appearance-none pr-9",
+              error && FIELD_ERROR_CLASSES,
+              className
+            )}
+            {...props}
+          >
+            {placeholder && (
+              <option value="" disabled>
+                {placeholder}
+              </option>
+            )}
+            {options.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted-foreground)]"
+          />
+        </div>
+        {error && <p className={FIELD_ERROR_TEXT_CLASSES}>{error}</p>}
       </div>
     );
   }

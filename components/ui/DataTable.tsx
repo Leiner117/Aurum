@@ -1,7 +1,9 @@
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "./Button";
-import { Spinner } from "./Spinner";
+import { IconButton } from "./IconButton";
+import { Skeleton } from "./Skeleton";
+
+const SKELETON_ROWS = 6;
 
 export interface Column<T> {
   key: string;
@@ -41,7 +43,7 @@ export const DataTable = <T,>({
   return (
     <div className="flex flex-col gap-3">
       {/* Table */}
-      <div className="overflow-x-auto rounded-xl border border-[var(--color-border)]">
+      <div className="overflow-x-auto rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-e1">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border)] bg-[var(--color-muted)]">
@@ -49,7 +51,7 @@ export const DataTable = <T,>({
                 <th
                   key={col.key}
                   className={cn(
-                    "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider",
+                    "px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider",
                     "text-[var(--color-muted-foreground)]",
                     col.className
                   )}
@@ -59,13 +61,17 @@ export const DataTable = <T,>({
               ))}
             </tr>
           </thead>
-          <tbody className="bg-[var(--color-surface)]">
-            {isLoading ? (
-              <tr>
-                <td colSpan={columns.length} className="py-12 text-center">
-                  <Spinner className="mx-auto" />
-                </td>
-              </tr>
+          <tbody className={cn("transition-opacity duration-200", isLoading && data.length > 0 && "opacity-60")}>
+            {isLoading && data.length === 0 ? (
+              Array.from({ length: SKELETON_ROWS }, (_, i) => (
+                <tr key={i} className="border-b border-[var(--color-border)] last:border-0">
+                  {columns.map((col) => (
+                    <td key={col.key} className={cn("px-4 py-3.5", col.className)}>
+                      <Skeleton className="h-4 w-full max-w-[8rem]" />
+                    </td>
+                  ))}
+                </tr>
+              ))
             ) : data.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="py-0">
@@ -76,7 +82,7 @@ export const DataTable = <T,>({
               data.map((row) => (
                 <tr
                   key={keyExtractor(row)}
-                  className="border-b border-[var(--color-border)] last:border-0 hover:bg-[var(--color-surface-hover)] transition-colors"
+                  className="border-b border-[var(--color-border)] transition-colors duration-150 last:border-0 hover:bg-[var(--color-surface-hover)]"
                 >
                   {columns.map((col) => (
                     <td key={col.key} className={cn("px-4 py-3", col.className)}>
@@ -91,35 +97,29 @@ export const DataTable = <T,>({
       </div>
 
       {/* Pagination */}
-      {!isLoading && totalCount > 0 && (
-        <div className="flex items-center justify-between px-1 text-sm text-[var(--color-muted-foreground)]">
+      {totalCount > 0 && (
+        <div className="num flex items-center justify-between px-1 text-sm text-[var(--color-muted-foreground)]">
           <span>
             Showing {start}–{end} of {totalCount}
           </span>
           <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 w-8 p-0"
+            <IconButton
+              label="Previous page"
               onClick={() => onPageChange(currentPage - 1)}
-              disabled={currentPage <= 1}
-              aria-label="Previous page"
+              disabled={currentPage <= 1 || isLoading}
             >
               <ChevronLeft className="h-4 w-4" />
-            </Button>
+            </IconButton>
             <span className="px-2 font-medium text-[var(--color-foreground)]">
               {currentPage} / {totalPages}
             </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 w-8 p-0"
+            <IconButton
+              label="Next page"
               onClick={() => onPageChange(currentPage + 1)}
-              disabled={currentPage >= totalPages}
-              aria-label="Next page"
+              disabled={currentPage >= totalPages || isLoading}
             >
               <ChevronRight className="h-4 w-4" />
-            </Button>
+            </IconButton>
           </div>
         </div>
       )}

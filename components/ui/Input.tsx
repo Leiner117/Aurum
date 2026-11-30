@@ -1,5 +1,12 @@
 import { cn } from "@/lib/utils";
 import { type InputHTMLAttributes, forwardRef } from "react";
+import {
+  FIELD_BASE_CLASSES,
+  FIELD_ERROR_CLASSES,
+  FIELD_ERROR_TEXT_CLASSES,
+  FIELD_HINT_CLASSES,
+  FIELD_LABEL_CLASSES,
+} from "./field.styles";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -14,34 +21,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label
-            htmlFor={inputId}
-            className="text-sm font-medium text-[var(--color-foreground)]"
-          >
+          <label htmlFor={inputId} className={FIELD_LABEL_CLASSES}>
             {label}
           </label>
         )}
         <input
           ref={ref}
           id={inputId}
-          className={cn(
-            "h-10 w-full rounded-lg border px-3 text-sm",
-            "bg-[var(--color-surface)] text-[var(--color-foreground)]",
-            "border-[var(--color-border)] placeholder:text-[var(--color-muted-foreground)]",
-            "transition-colors duration-150",
-            "focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent",
-            "disabled:opacity-50 disabled:cursor-not-allowed",
-            error && "border-[var(--color-danger)] focus:ring-[var(--color-danger)]",
-            className
-          )}
+          aria-invalid={error ? true : undefined}
+          className={cn(FIELD_BASE_CLASSES, error && FIELD_ERROR_CLASSES, className)}
           {...props}
         />
-        {error && (
-          <p className="text-xs text-[var(--color-danger)]">{error}</p>
-        )}
-        {hint && !error && (
-          <p className="text-xs text-[var(--color-muted-foreground)]">{hint}</p>
-        )}
+        {error && <p className={FIELD_ERROR_TEXT_CLASSES}>{error}</p>}
+        {hint && !error && <p className={FIELD_HINT_CLASSES}>{hint}</p>}
       </div>
     );
   }

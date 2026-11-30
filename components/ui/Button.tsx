@@ -12,13 +12,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] focus-visible:ring-[var(--color-primary)]",
+    "bg-[var(--color-primary)] text-[var(--color-primary-foreground)] shadow-e1 hover:bg-[var(--color-primary-hover)]",
   secondary:
-    "bg-[var(--color-surface)] text-[var(--color-foreground)] border border-[var(--color-border)] hover:bg-[var(--color-surface-hover)]",
+    "bg-[var(--color-surface)] text-[var(--color-foreground)] border border-[var(--color-border)] shadow-e1 hover:bg-[var(--color-surface-hover)] hover:border-[var(--color-border-strong)]",
   ghost:
     "text-[var(--color-foreground)] hover:bg-[var(--color-surface-hover)] bg-transparent",
   danger:
-    "bg-[var(--color-danger)] text-white hover:opacity-90 focus-visible:ring-[var(--color-danger)]",
+    "bg-[var(--color-danger)] text-white shadow-e1 hover:bg-[color-mix(in_srgb,var(--color-danger)_88%,black)]",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -44,11 +44,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || isLoading}
+        aria-busy={isLoading || undefined}
         className={cn(
-          "inline-flex items-center justify-center gap-2 rounded-lg font-medium",
-          "transition-colors duration-150 cursor-pointer",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
-          "disabled:opacity-50 disabled:cursor-not-allowed",
+          "inline-flex select-none items-center justify-center gap-2 rounded-[var(--radius-control)] font-medium",
+          "transition-[transform,background-color,border-color,box-shadow,opacity] duration-150 ease-out-soft cursor-pointer",
+          "active:scale-[0.97] motion-reduce:active:scale-100",
+          "disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100",
           variantClasses[variant],
           sizeClasses[size],
           className
@@ -56,7 +57,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {isLoading && (
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" />
         )}
         {children}
       </button>

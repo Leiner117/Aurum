@@ -2,61 +2,76 @@
 
 import { cn } from "@/lib/utils";
 import { useFloatingMenuViewModel } from "@/viewModels/useFloatingMenuViewModel";
-import { Receipt, Landmark, Target, ArrowLeftRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
-import { ROUTES } from "@/constants/routes.constants";
-import type { LucideIcon } from "lucide-react";
 import { useBackHandler } from "@/lib/native/back-button";
+import { usePresence } from "@/lib/ui/use-presence";
+import { FLOATING_MENU_ITEMS } from "@/constants/navigation.constants";
+import { EXIT_BASE_MS, STAGGER_STEP_MS } from "@/constants/motion.constants";
 
-interface MenuItem {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-}
-
-const MENU_ITEMS: MenuItem[] = [
-  { label: "Transactions", href: ROUTES.EXPENSES, icon: Receipt },
-  { label: "Accounts", href: ROUTES.ACCOUNTS, icon: Landmark },
-  { label: "Budgets", href: ROUTES.BUDGETS, icon: Target },
-  { label: "Transfers", href: ROUTES.TRANSFERS, icon: ArrowLeftRight },
-];
+const MENU_ID = "floating-menu";
 
 export const FloatingMenu = () => {
-  const { isOpen, pos, isDragging, close, isActive, handlePointerDown, handlePointerMove, handlePointerUp } =
-    useFloatingMenuViewModel();
+  const {
+    isOpen,
+    pos,
+    isDragging,
+    containerRef,
+    close,
+    isActive,
+    handlePointerDown,
+    handlePointerMove,
+    handlePointerUp,
+  } = useFloatingMenuViewModel();
+  const { isMounted, isExiting } = usePresence(isOpen, EXIT_BASE_MS + STAGGER_STEP_MS * 2);
 
   useBackHandler(isOpen, close);
 
+  const lastIndex = FLOATING_MENU_ITEMS.length - 1;
+
   return (
     <>
-      {isOpen && (
-        <div className="fixed inset-0 z-30" onClick={close} aria-hidden="true" />
+      {isMounted && (
+        <div
+          className={cn(
+            "fixed inset-0 z-30 bg-[var(--color-scrim)] opacity-50",
+            isExiting ? "animate-fade-out pointer-events-none" : "animate-fade-in"
+          )}
+          onClick={close}
+          aria-hidden="true"
+        />
       )}
 
-      <div className="fixed z-40" style={{ bottom: `calc(${pos.bottom}px + env(safe-area-inset-bottom))`, right: pos.right }}>
-        {isOpen && (
-          <div className="absolute bottom-full mb-3 right-0 flex flex-col items-end gap-3">
-            {MENU_ITEMS.map((item, index) => {
+      <div
+        ref={containerRef}
+        className="fixed z-40 will-change-transform"
+        style={{ bottom: `calc(${pos.bottom}px + env(safe-area-inset-bottom))`, right: pos.right }}
+      >
+        {isMounted && (
+          <div
+            id={MENU_ID}
+            className={cn("absolute bottom-full right-0 mb-3 flex flex-col items-end gap-3", isExiting && "pointer-events-none")}
+          >
+            {FLOATING_MENU_ITEMS.map((item, index) => {
               const Icon = item.icon;
               const active = isActive(item.href);
+              // Items closest to the button animate first; on exit, the farthest leave first
+              const order = isExiting ? index : lastIndex - index;
 
               return (
                 <div
                   key={item.href}
-                  style={{
-                    animation: "floatMenuIn 0.2s ease forwards",
-                    animationDelay: `${index * 60}ms`,
-                    opacity: 0,
-                  }}
+                  className={cn("origin-bottom-right", isExiting ? "animate-scale-out" : "animate-scale-in")}
+                  style={{ animationDelay: `${order * STAGGER_STEP_MS}ms` }}
                 >
                   <Link
                     href={item.href}
                     onClick={close}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-full py-2.5 pl-3 pr-5 text-sm font-medium shadow-lg transition-colors whitespace-nowrap",
+                      "pressable flex items-center gap-2.5 whitespace-nowrap rounded-full py-2.5 pl-3 pr-5 text-sm font-medium shadow-e2",
                       active
                         ? "bg-[var(--color-primary)] text-[var(--color-primary-foreground)]"
-                        : "border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-foreground)] hover:bg-[var(--color-primary)] hover:text-[var(--color-primary-foreground)] hover:border-transparent"
+                        : "border border-[var(--color-border)] bg-[var(--color-surface-raised)] text-[var(--color-foreground)] hover:border-transparent hover:bg-[var(--color-primary)] hover:text-[var(--color-primary-foreground)]"
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
@@ -72,16 +87,20 @@ export const FloatingMenu = () => {
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
           aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen}
+          aria-controls={MENU_ID}
           className={cn(
-            "flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary)] text-[var(--color-primary-foreground)] shadow-xl transition-all duration-200 hover:bg-[var(--color-primary-hover)] hover:scale-105 active:scale-95 touch-none select-none",
-            isDragging ? "cursor-grabbing scale-95" : "cursor-grab"
+            "flex h-12 w-12 touch-none select-none items-center justify-center rounded-full",
+            "bg-[var(--color-primary)] text-[var(--color-primary-foreground)] shadow-e3",
+            "transition-[transform,background-color] duration-300 ease-spring hover:bg-[var(--color-primary-hover)]",
+            isDragging ? "scale-95 cursor-grabbing" : "cursor-grab"
           )}
         >
           <Plus
             className={cn(
-              "h-5 w-5 transition-transform duration-300",
+              "h-5 w-5 transition-transform duration-300 ease-out-soft",
               isOpen && "rotate-45"
             )}
           />

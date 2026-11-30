@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { prefersReducedMotion } from "@/lib/ui/use-reduced-motion";
 
 type Theme = "light" | "dark" | "system";
 
@@ -12,45 +13,66 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+// Also read by the inline script in app/layout.tsx — keep both in sync
 const STORAGE_KEY = "finance-app-theme";
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+
+const readStoredTheme = (): Theme => {
+  if (typeof window === "undefined") return "system";
+  try {
+    return (localStorage.getItem(STORAGE_KEY) as Theme | null) ?? "system";
+  } catch {
+    return "system";
+  }
+};
+
+const resolve = (t: Theme): "light" | "dark" =>
+  t === "system" ? (window.matchMedia(DARK_QUERY).matches ? "dark" : "light") : t;
+
+const applyToDocument = (resolved: "light" | "dark") => {
+  document.documentElement.classList.toggle("dark", resolved === "dark");
+};
+
+type DocumentWithVT = Document & { startViewTransition?: (cb: () => void) => unknown };
 
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-  const [theme, setThemeState] = useState<Theme>("system");
-  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
+  // Children render client-side only (behind PersistGate), so reading storage here is safe
+  const [theme, setThemeState] = useState<Theme>(readStoredTheme);
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">(() =>
+    typeof window === "undefined" ? "light" : resolve(readStoredTheme())
+  );
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
-    if (stored) setThemeState(stored);
-  }, []);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const applyTheme = (t: Theme) => {
-      const resolved = t === "system" ? (prefersDark.matches ? "dark" : "light") : t;
+    const mql = window.matchMedia(DARK_QUERY);
+    const sync = () => {
+      const resolved = resolve(theme);
       setResolvedTheme(resolved);
-      root.classList.toggle("dark", resolved === "dark");
+      applyToDocument(resolved);
     };
-
-    applyTheme(theme);
-
-    if (theme === "system") {
-      prefersDark.addEventListener("change", () => applyTheme("system"));
-      return () => prefersDark.removeEventListener("change", () => applyTheme("system"));
-    }
+    sync();
+    if (theme !== "system") return;
+    mql.addEventListener("change", sync);
+    return () => mql.removeEventListener("change", sync);
   }, [theme]);
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-    localStorage.setItem(STORAGE_KEY, newTheme);
-  };
+  const setTheme = useCallback((newTheme: Theme) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, newTheme);
+    } catch {
+      // storage unavailable — theme still applies for this session
+    }
+    const commit = () => {
+      applyToDocument(resolve(newTheme));
+      setThemeState(newTheme);
+    };
+    const doc = document as DocumentWithVT;
+    if (doc.startViewTransition && !prefersReducedMotion()) doc.startViewTransition(commit);
+    else commit();
+  }, []);
 
-  return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  const value = useMemo(() => ({ theme, resolvedTheme, setTheme }), [theme, resolvedTheme, setTheme]);
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
 export function useTheme(): ThemeContextValue {
