@@ -48,19 +48,26 @@ export const AccountsTotalCard = ({
         {isAllSelected ? "Clear selection" : "Select all"}
       </button>
     </div>
-    <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-      <p className="text-3xl font-bold tracking-tight text-[var(--color-foreground)]">
-        {isLoadingRates ? (
-          "—"
-        ) : (
-          <AnimatedNumber value={total} format={(n) => formatCurrency(n, currency)} />
-        )}
+    {/* The amount has its own line (no wrapping) so its width never pushes other controls around */}
+    <p className="num mt-1 truncate whitespace-nowrap text-3xl font-bold tracking-tight text-[var(--color-foreground)]">
+      {isLoadingRates ? (
+        "—"
+      ) : (
+        <AnimatedNumber value={total} format={(n) => formatCurrency(n, currency)} />
+      )}
+    </p>
+    {/* Fixed bottom row: account count on the left, currency switch pinned to the right */}
+    <div className="mt-2 flex items-center justify-between gap-3">
+      <p className="num min-w-0 truncate text-xs text-[var(--color-muted-foreground)]">
+        {isAllSelected
+          ? `Across ${totalCount} account${totalCount !== 1 ? "s" : ""}`
+          : `${selectedCount} of ${totalCount} account${totalCount !== 1 ? "s" : ""} selected`}
       </p>
       {currencyOptions.length > 1 && (
         <div
           role="radiogroup"
           aria-label="Total currency"
-          className="flex rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-muted)] p-0.5"
+          className="flex shrink-0 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-muted)] p-0.5"
         >
           {currencyOptions.map((code) => (
             <button
@@ -70,7 +77,7 @@ export const AccountsTotalCard = ({
               aria-checked={code === currency}
               onClick={() => onCurrencyChange(code)}
               className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-200",
+                "min-w-[3rem] rounded-md px-2.5 py-1 text-center text-xs font-semibold transition-colors duration-200",
                 code === currency
                   ? "bg-[var(--color-primary)] text-[var(--color-primary-foreground)] shadow-e1"
                   : "text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
@@ -82,11 +89,6 @@ export const AccountsTotalCard = ({
         </div>
       )}
     </div>
-    <p className="num mt-0.5 text-xs text-[var(--color-muted-foreground)]">
-      {isAllSelected
-        ? `Across ${totalCount} account${totalCount !== 1 ? "s" : ""}`
-        : `${selectedCount} of ${totalCount} account${totalCount !== 1 ? "s" : ""} selected`}
-    </p>
     </div>
   </div>
 );
