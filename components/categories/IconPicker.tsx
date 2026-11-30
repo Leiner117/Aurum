@@ -19,10 +19,11 @@ export const IconPicker = ({ value, color, onChange }: IconPickerProps) => {
           type="button"
           onClick={() => onChange(icon)}
           className={cn(
-            "flex h-9 w-9 items-center justify-center rounded-lg border transition-all",
-            "hover:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]",
+            "flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] border",
+            "transition-[transform,background-color,border-color] duration-200 ease-out-soft active:scale-90",
+            "hover:border-[var(--color-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]",
             value === icon
-              ? "border-transparent shadow-sm"
+              ? "scale-105 border-transparent shadow-e2"
               : "border-[var(--color-border)] bg-[var(--color-surface)]"
           )}
           style={value === icon ? { backgroundColor: color } : undefined}

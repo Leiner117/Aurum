@@ -47,6 +47,8 @@ export interface ReportsViewModelReturn {
   totalLastMonth: number;
   totalPeriod: number;
   isLoading: boolean;
+  /** Loading with nothing cached yet — show skeletons */
+  isInitialLoading: boolean;
   error: string | null;
   monthsBack: number;
   selectedCategoryIds: string[];
@@ -215,6 +217,7 @@ export const useReportsViewModel = (): ReportsViewModelReturn => {
   const setSelectedCategoryIds = (ids: string[]) => dispatch(setSelectedCategoryIdsAction(ids));
   const setExpenseSortBy = (key: ExpenseSortKey) => dispatch(setExpenseSortByAction(key));
   const refetch = () => dispatch(fetchReportsThunk(monthsBack));
+  const isInitialLoading = isLoading && rawRows.length === 0;
 
   return {
     rawRows,
@@ -229,6 +232,7 @@ export const useReportsViewModel = (): ReportsViewModelReturn => {
     totalLastMonth,
     totalPeriod,
     isLoading,
+    isInitialLoading,
     error,
     monthsBack,
     selectedCategoryIds,

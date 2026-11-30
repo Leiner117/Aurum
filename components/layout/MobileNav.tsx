@@ -1,45 +1,32 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { ROUTES } from "@/constants/routes.constants";
-import {
-  LayoutDashboard,
-  Receipt,
-  Tag,
-  Target,
-  BarChart3,
-  RefreshCw,
-  Settings,
-  Menu,
-  X,
-  Landmark,
-  PiggyBank,
-  ArrowLeftRight,
-} from "lucide-react";
-import Link from "next/link";
+import { Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { cn } from "@/lib/utils";
 import { useBackHandler } from "@/lib/native/back-button";
+import { hapticTap } from "@/lib/native/haptics";
+import { usePresence } from "@/lib/ui/use-presence";
+import { useScrollLock } from "@/lib/ui/use-scroll-lock";
+import { useFocusTrap } from "@/lib/ui/use-focus-trap";
+import { EXIT_SLOW_MS } from "@/constants/motion.constants";
+import { IconButton } from "@/components/ui/IconButton";
+import { BrandMark } from "./BrandMark";
+import { NavLinks } from "./NavLinks";
 
-const NAV_ITEMS = [
-  { label: "Dashboard", href: ROUTES.DASHBOARD, icon: <LayoutDashboard className="h-4 w-4" /> },
-  { label: "Accounts", href: ROUTES.ACCOUNTS, icon: <Landmark className="h-4 w-4" /> },
-  { label: "Transactions", href: ROUTES.EXPENSES, icon: <Receipt className="h-4 w-4" /> },
-  { label: "Categories", href: ROUTES.CATEGORIES, icon: <Tag className="h-4 w-4" /> },
-  { label: "Budgets", href: ROUTES.BUDGETS, icon: <Target className="h-4 w-4" /> },
-  { label: "Reports", href: ROUTES.REPORTS, icon: <BarChart3 className="h-4 w-4" /> },
-  { label: "Recurring", href: ROUTES.RECURRING, icon: <RefreshCw className="h-4 w-4" /> },
-  { label: "Goals", href: ROUTES.GOALS, icon: <PiggyBank className="h-4 w-4" /> },
-  { label: "Transfers", href: ROUTES.TRANSFERS, icon: <ArrowLeftRight className="h-4 w-4" /> },
-  { label: "Settings", href: ROUTES.SETTINGS, icon: <Settings className="h-4 w-4" /> },
-];
+const DRAWER_ID = "mobile-nav-drawer";
 
 export const MobileNav = () => {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+  const { isMounted, isExiting } = usePresence(isOpen, EXIT_SLOW_MS);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const close = () => setIsOpen(false);
 
-  useBackHandler(isOpen, () => setIsOpen(false));
+  useBackHandler(isOpen, close);
+  useScrollLock(isOpen);
+  useFocusTrap(drawerRef, isOpen);
 
   useEffect(() => {
     setIsOpen(false);
@@ -47,64 +34,54 @@ export const MobileNav = () => {
 
   return (
     <>
-      <button
-        onClick={() => setIsOpen(true)}
-        className="flex lg:hidden items-center justify-center h-8 w-8 rounded-lg hover:bg-[var(--color-surface-hover)] transition-colors"
-        aria-label="Open menu"
+      <IconButton
+        label="Open menu"
+        className="lg:hidden"
+        aria-expanded={isOpen}
+        aria-controls={DRAWER_ID}
+        onClick={() => {
+          hapticTap();
+          setIsOpen(true);
+        }}
       >
         <Menu className="h-4 w-4 text-[var(--color-foreground)]" />
-      </button>
+      </IconButton>
 
-      {isOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={() => setIsOpen(false)}
-          />
-
-          {/* Drawer */}
-          <div className="absolute left-0 top-0 bottom-0 w-64 bg-[var(--color-surface)] flex flex-col shadow-xl pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-            <div className="flex h-14 items-center justify-between px-4 border-b border-[var(--color-border)]">
-              <div className="flex items-center gap-2.5">
-                <Image src="/logo.png" alt="Aurum" width={28} height={28} className="shrink-0" />
-                <span className="font-semibold tracking-wide text-[var(--color-foreground)]">Aurum</span>
+      {isMounted &&
+        createPortal(
+          <div className={cn("fixed inset-0 z-50 lg:hidden", isExiting && "pointer-events-none")}>
+            <div
+              aria-hidden="true"
+              className={cn("absolute inset-0 bg-[var(--color-scrim)]", isExiting ? "animate-fade-out" : "animate-fade-in")}
+              onClick={close}
+            />
+            <div
+              id={DRAWER_ID}
+              ref={drawerRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation"
+              tabIndex={-1}
+              className={cn(
+                "absolute bottom-0 left-0 top-0 flex w-72 max-w-[85vw] flex-col outline-none",
+                "rounded-r-[var(--radius-sheet)] bg-[var(--color-surface-raised)] shadow-e3",
+                "pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]",
+                isExiting ? "animate-drawer-out" : "animate-drawer-in"
+              )}
+            >
+              <div className="flex h-14 items-center justify-between px-4">
+                <BrandMark />
+                <IconButton label="Close menu" onClick={close}>
+                  <X className="h-4 w-4" />
+                </IconButton>
               </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="rounded-lg p-1 hover:bg-[var(--color-surface-hover)] transition-colors"
-              >
-                <X className="h-4 w-4 text-[var(--color-muted-foreground)]" />
-              </button>
+              <div className="scroll-area flex-1 overflow-y-auto px-3 py-3">
+                <NavLinks onNavigate={close} />
+              </div>
             </div>
-
-            <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-              {NAV_ITEMS.map((item) => {
-                const isActive =
-                  item.href === ROUTES.DASHBOARD
-                    ? pathname === item.href
-                    : pathname.startsWith(item.href);
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                      isActive
-                        ? "bg-[var(--color-primary)] text-[var(--color-primary-foreground)]"
-                        : "text-[var(--color-muted-foreground)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-foreground)]"
-                    )}
-                  >
-                    {item.icon}
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 };

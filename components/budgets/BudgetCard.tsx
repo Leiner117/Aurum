@@ -5,6 +5,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { Modal } from "@/components/ui/Modal";
 import { CategoryIcon } from "@/components/categories/CategoryIcon";
 import { BudgetProgress } from "./BudgetProgress";
@@ -54,7 +55,7 @@ export const BudgetCard = ({ summary, categories, onUpdate, onDelete }: BudgetCa
 
   return (
     <>
-      <Card>
+      <Card className="h-full">
         <CardBody className="space-y-4">
           {/* Header */}
           <div className="flex items-start justify-between gap-2">
@@ -75,12 +76,12 @@ export const BudgetCard = ({ summary, categories, onUpdate, onDelete }: BudgetCa
                     {summary.category_name}
                   </p>
                   {summary.period_type === "weekly" && (
-                    <span className="rounded bg-[var(--color-primary)]/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-primary)]">
+                    <Badge variant="primary" className="px-1.5 text-[10px] font-semibold uppercase tracking-wide">
                       Weekly
-                    </span>
+                    </Badge>
                   )}
                 </div>
-                <p className="text-xs text-[var(--color-muted-foreground)]">
+                <p className="num text-xs text-[var(--color-muted-foreground)]">
                   {formatCurrency(summary.spent, summary.budget_currency)} /{" "}
                   {formatCurrency(summary.budget_amount, summary.budget_currency)}
                 </p>
@@ -90,24 +91,12 @@ export const BudgetCard = ({ summary, categories, onUpdate, onDelete }: BudgetCa
               <Badge variant={STATUS_BADGE[summary.status]}>
                 {STATUS_LABEL[summary.status]}
               </Badge>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 w-7 p-0"
-                onClick={() => setShowEdit(true)}
-                aria-label="Edit budget"
-              >
+              <IconButton label="Edit budget" onClick={() => setShowEdit(true)}>
                 <Pencil className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 w-7 p-0 text-[var(--color-danger)]"
-                onClick={() => setShowDelete(true)}
-                aria-label="Delete budget"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
+              </IconButton>
+              <IconButton label="Delete budget" variant="danger" onClick={() => setShowDelete(true)}>
+                <Trash2 className="h-3.5 w-3.5 text-[var(--color-danger)]" />
+              </IconButton>
             </div>
           </div>
 
@@ -115,7 +104,7 @@ export const BudgetCard = ({ summary, categories, onUpdate, onDelete }: BudgetCa
           <BudgetProgress summary={summary} />
 
           {/* Remaining */}
-          <p className="text-xs text-[var(--color-muted-foreground)]">
+          <p className="num text-xs text-[var(--color-muted-foreground)]">
             {summary.remaining >= 0 ? (
               <>
                 <span className="font-medium text-[var(--color-foreground)]">
@@ -125,7 +114,7 @@ export const BudgetCard = ({ summary, categories, onUpdate, onDelete }: BudgetCa
               </>
             ) : (
               <>
-                <span className="font-medium text-[var(--color-danger)]">
+                <span className="font-medium text-[var(--color-danger-text)]">
                   {formatCurrency(Math.abs(summary.remaining), summary.budget_currency)}
                 </span>{" "}
                 over budget

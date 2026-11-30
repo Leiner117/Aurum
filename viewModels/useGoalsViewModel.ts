@@ -22,6 +22,10 @@ import type {
 export interface GoalsViewModelReturn {
   goals: Goal[];
   isLoading: boolean;
+  /** Loading with nothing cached yet — show skeletons */
+  isInitialLoading: boolean;
+  /** Refetching while cached data stays on screen */
+  isRefreshing: boolean;
   error: string | null;
   contributions: GoalContribution[];
   createGoal: (data: CreateGoalInput) => Promise<boolean>;
@@ -78,9 +82,14 @@ export const useGoalsViewModel = (): GoalsViewModelReturn => {
 
   const refetch = () => dispatch(fetchGoalsThunk());
 
+  const isInitialLoading = isLoading && goals.length === 0;
+  const isRefreshing = isLoading && goals.length > 0;
+
   return {
     goals,
     isLoading,
+    isInitialLoading,
+    isRefreshing,
     error,
     contributions,
     createGoal,

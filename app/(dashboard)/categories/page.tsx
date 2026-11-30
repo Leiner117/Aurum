@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Spinner } from "@/components/ui/Spinner";
+import { SkeletonRow } from "@/components/ui/Skeleton";
 import { CategoryList } from "@/components/categories/CategoryList";
 import { CategoryForm } from "@/components/categories/CategoryForm";
 import { useCategoriesViewModel } from "@/viewModels/useCategoriesViewModel";
@@ -19,7 +19,7 @@ const CategoriesPage = () => {
   const [createLoading, setCreateLoading] = useState(false);
   const { showToast } = useToast();
 
-  const { categories, isLoading, createCategory, updateCategory, deleteCategory } =
+  const { categories, isLoading, isInitialLoading, createCategory, updateCategory, deleteCategory } =
     useCategoriesViewModel();
 
   const handleCreate = async (data: CategoryInput) => {
@@ -49,9 +49,11 @@ const CategoriesPage = () => {
 
       <Card>
         <CardBody className="p-0">
-          {isLoading ? (
-            <div className="flex justify-center py-10">
-              <Spinner />
+          {isInitialLoading ? (
+            <div className="divide-y divide-[var(--color-border)] px-5">
+              {Array.from({ length: 6 }, (_, i) => (
+                <SkeletonRow key={i} />
+              ))}
             </div>
           ) : categories.length === 0 ? (
             <EmptyState

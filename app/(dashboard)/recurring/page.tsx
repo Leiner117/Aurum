@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Spinner } from "@/components/ui/Spinner";
+import { SkeletonRow } from "@/components/ui/Skeleton";
 import { Badge } from "@/components/ui/Badge";
 import { RecurringList } from "@/components/recurring/RecurringList";
 import { RecurringForm } from "@/components/recurring/RecurringForm";
@@ -27,7 +27,7 @@ export default function RecurringPage() {
 
   const {
     recurring,
-    isLoading,
+    isInitialLoading,
     isProcessing,
     generatedCount,
     createRecurring,
@@ -94,8 +94,8 @@ export default function RecurringPage() {
 
       {/* Auto-generated banner */}
       {generatedCount > 0 && (
-        <div className="flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm">
-          <Sparkles className="h-4 w-4 shrink-0 text-[var(--color-primary)]" />
+        <div className="flex animate-rise-in items-center gap-2 rounded-[var(--radius-card)] border border-[color-mix(in_srgb,var(--color-primary)_30%,var(--color-border))] bg-[var(--color-primary-soft)] px-4 py-3 text-sm">
+          <Sparkles className="h-4 w-4 shrink-0 text-[var(--color-primary-text)]" />
           <span>
             <strong>{generatedCount}</strong> transaction
             {generatedCount !== 1 ? "s were" : " was"} auto-generated from your recurring
@@ -105,8 +105,8 @@ export default function RecurringPage() {
       )}
 
       {/* Stats row */}
-      {!isLoading && recurring.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--color-muted-foreground)]">
+      {!isInitialLoading && recurring.length > 0 && (
+        <div className="num flex flex-wrap items-center gap-3 text-sm text-[var(--color-muted-foreground)]">
           <span>
             {recurring.length} total — {activeCount} active,{" "}
             {recurring.length - activeCount} paused
@@ -121,10 +121,12 @@ export default function RecurringPage() {
       )}
 
       {/* List */}
-      <Card>
-        {isLoading ? (
-          <div className="flex justify-center py-10">
-            <Spinner />
+      <Card className="overflow-hidden">
+        {isInitialLoading ? (
+          <div className="divide-y divide-[var(--color-border)] px-4">
+            {Array.from({ length: 4 }, (_, i) => (
+              <SkeletonRow key={i} />
+            ))}
           </div>
         ) : recurring.length === 0 ? (
           <EmptyState

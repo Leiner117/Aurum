@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Target } from "lucide-react";
+import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { PageSpinner } from "@/components/ui/Spinner";
-import { BudgetCard } from "@/components/budgets/BudgetCard";
+import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
+import type { BudgetPeriodType } from "@/types/budget.types";
+import { BudgetGrid } from "@/components/budgets/BudgetGrid";
 import { BudgetForm } from "@/components/budgets/BudgetForm";
 import { MonthSelector } from "@/components/budgets/MonthSelector";
 import { WeekSelector } from "@/components/budgets/WeekSelector";
@@ -20,6 +20,11 @@ import { useCategoriesViewModel } from "@/viewModels/useCategoriesViewModel";
 import { useToast } from "@/providers/ToastProvider";
 import type { BudgetInput, MonthlyIncomeInput } from "@/lib/validators";
 
+const PERIOD_OPTIONS: SegmentedOption<BudgetPeriodType>[] = [
+  { value: "monthly", label: "Monthly" },
+  { value: "weekly", label: "Weekly" },
+];
+
 const BudgetsPage = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isIncomeOpen, setIsIncomeOpen] = useState(false);
@@ -28,7 +33,8 @@ const BudgetsPage = () => {
 
   const {
     summaries,
-    isLoading,
+    isInitialLoading,
+    isRefreshing,
     selectedMonth,
     selectedYear,
     selectedPeriodType,
@@ -99,23 +105,14 @@ const BudgetsPage = () => {
 
       {/* Period type toggle + navigator */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {/* Period toggle */}
-          <div className="flex rounded-lg border border-[var(--color-border)] p-1 gap-1">
-            {(["monthly", "weekly"] as const).map((type) => (
-              <button
-                key={type}
-                onClick={() => setPeriodType(type)}
-                className={`rounded-md px-3 py-1 text-sm font-medium capitalize transition-colors ${
-                  selectedPeriodType === type
-                    ? "bg-[var(--color-primary)] text-white"
-                    : "text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
-                }`}
-              >
-                {type}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            options={PERIOD_OPTIONS}
+            value={selectedPeriodType}
+            onChange={setPeriodType}
+            ariaLabel="Budget period"
+          />
 
           {/* Time navigator */}
           {selectedPeriodType === "monthly" ? (
@@ -125,7 +122,7 @@ const BudgetsPage = () => {
           )}
         </div>
 
-        <p className="text-sm text-[var(--color-muted-foreground)]">
+        <p className="num text-sm text-[var(--color-muted-foreground)]">
           {summaries.length} budget{summaries.length !== 1 ? "s" : ""}
         </p>
       </div>
@@ -136,51 +133,38 @@ const BudgetsPage = () => {
           <BudgetOverviewCard
             overview={overview}
             onEditIncome={() => setIsIncomeOpen(true)}
-            isLoading={isIncomeLoading}
+            isLoading={isIncomeLoading && monthlyIncome === null}
           />
           <BudgetComplianceGrid
             compliance={compliance ?? []}
             year={selectedYear}
             currency={overview.currency}
-            isLoading={isComplianceLoading}
+            isLoading={isComplianceLoading && (compliance ?? []).length === 0}
           />
         </>
       )}
 
       {/* Budget cards grid */}
-      {isLoading ? (
-        <PageSpinner />
-      ) : summaries.length === 0 ? (
-        <EmptyState
-          icon={<Target className="h-6 w-6" />}
-          title={emptyLabel}
-          description="Create a budget to track spending limits by category."
-          actionLabel="New budget"
-          onAction={() => setIsCreateOpen(true)}
-        />
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {summaries.map((summary) => (
-            <BudgetCard
-              key={summary.id}
-              summary={summary}
-              categories={categories}
-              onUpdate={async (data) => {
-                const ok = await updateBudget(data);
-                if (ok) showToast("Budget updated", "success");
-                else showToast("Failed to update budget", "error");
-                return ok;
-              }}
-              onDelete={async (id) => {
-                const ok = await deleteBudget(id);
-                if (ok) showToast("Budget deleted", "success");
-                else showToast("Failed to delete budget", "error");
-                return ok;
-              }}
-            />
-          ))}
-        </div>
-      )}
+      <BudgetGrid
+        summaries={summaries}
+        categories={categories}
+        isInitialLoading={isInitialLoading}
+        isRefreshing={isRefreshing}
+        emptyLabel={emptyLabel}
+        onCreate={() => setIsCreateOpen(true)}
+        onUpdate={async (data) => {
+          const ok = await updateBudget(data);
+          if (ok) showToast("Budget updated", "success");
+          else showToast("Failed to update budget", "error");
+          return ok;
+        }}
+        onDelete={async (id) => {
+          const ok = await deleteBudget(id);
+          if (ok) showToast("Budget deleted", "success");
+          else showToast("Failed to delete budget", "error");
+          return ok;
+        }}
+      />
 
       <Modal
         isOpen={isCreateOpen}

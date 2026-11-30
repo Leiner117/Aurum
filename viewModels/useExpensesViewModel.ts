@@ -19,6 +19,10 @@ export interface ExpensesViewModelReturn {
   currentPage: number;
   totalPages: number;
   isLoading: boolean;
+  /** Loading with nothing cached yet — show skeletons */
+  isInitialLoading: boolean;
+  /** Refetching while cached data stays on screen */
+  isRefreshing: boolean;
   error: string | null;
   filters: ExpenseFilters;
   setFilters: (filters: ExpenseFilters) => void;
@@ -61,12 +65,17 @@ export const useExpensesViewModel = () => {
 
   const refetch = () => dispatch(fetchExpensesThunk({ filters, page: currentPage }));
 
+  const isInitialLoading = isLoading && expenses.length === 0;
+  const isRefreshing = isLoading && expenses.length > 0;
+
   return {
     expenses,
     totalCount,
     currentPage,
     totalPages,
     isLoading,
+    isInitialLoading,
+    isRefreshing,
     error,
     filters,
     setFilters,

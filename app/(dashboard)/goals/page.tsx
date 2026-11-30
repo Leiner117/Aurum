@@ -5,8 +5,8 @@ import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { Spinner } from "@/components/ui/Spinner";
-import { GoalCard } from "@/components/goals/GoalCard";
+import { SkeletonCard } from "@/components/ui/Skeleton";
+import { GoalSection } from "@/components/goals/GoalSection";
 import { GoalForm } from "@/components/goals/GoalForm";
 import { GoalContributionForm } from "@/components/goals/GoalContributionForm";
 import { useGoalsViewModel } from "@/viewModels/useGoalsViewModel";
@@ -24,7 +24,7 @@ const GoalsPage = () => {
   const [formLoading, setFormLoading] = useState(false);
   const { showToast } = useToast();
 
-  const { goals, isLoading, createGoal, updateGoal, deleteGoal, contribute } = useGoalsViewModel();
+  const { goals, isInitialLoading, createGoal, updateGoal, deleteGoal, contribute } = useGoalsViewModel();
   const { accounts } = useAccountsViewModel();
   const { defaultCurrency } = useCurrencyViewModel();
 
@@ -95,53 +95,32 @@ const GoalsPage = () => {
         }
       />
 
-      {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Spinner size="lg" />
+      {isInitialLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }, (_, i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       ) : goals.length === 0 ? (
-        <div className="py-16 text-center">
+        <div className="animate-rise-in py-16 text-center">
           <p className="text-[var(--color-muted-foreground)]">No goals yet. Create your first savings goal!</p>
         </div>
       ) : (
         <div className="space-y-6">
-          {activeGoals.length > 0 && (
-            <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-[var(--color-muted-foreground)] uppercase tracking-wide">
-                Active ({activeGoals.length})
-              </h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {activeGoals.map((goal) => (
-                  <GoalCard
-                    key={goal.id}
-                    goal={goal}
-                    onContribute={openContribute}
-                    onEdit={openEdit}
-                    onDelete={handleDelete}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {completedGoals.length > 0 && (
-            <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-[var(--color-muted-foreground)] uppercase tracking-wide">
-                Completed ({completedGoals.length})
-              </h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {completedGoals.map((goal) => (
-                  <GoalCard
-                    key={goal.id}
-                    goal={goal}
-                    onContribute={openContribute}
-                    onEdit={openEdit}
-                    onDelete={handleDelete}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
+          <GoalSection
+            title="Active"
+            goals={activeGoals}
+            onContribute={openContribute}
+            onEdit={openEdit}
+            onDelete={handleDelete}
+          />
+          <GoalSection
+            title="Completed"
+            goals={completedGoals}
+            onContribute={openContribute}
+            onEdit={openEdit}
+            onDelete={handleDelete}
+          />
         </div>
       )}
 

@@ -128,13 +128,13 @@ export const GoalForm = ({ goal, accounts = [], defaultCurrency, isLoading, onSu
               type="button"
               onClick={() => setValue("color", c, { shouldValidate: true })}
               className={cn(
-                "h-7 w-7 rounded-full transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-offset-2",
+                "h-8 w-8 rounded-full ring-offset-[var(--color-surface-raised)] transition-transform duration-200 ease-spring hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
                 color === c && "ring-2 ring-offset-2 ring-[var(--color-primary)]"
               )}
               style={{ backgroundColor: c }}
               aria-label={`Select color ${c}`}
             >
-              {color === c && <Check className="mx-auto h-3.5 w-3.5 text-white" strokeWidth={3} />}
+              {color === c && <Check className="mx-auto h-3.5 w-3.5 animate-pop text-white" strokeWidth={3} />}
             </button>
           ))}
         </div>

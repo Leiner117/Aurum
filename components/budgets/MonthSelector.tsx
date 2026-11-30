@@ -1,7 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { PeriodStepper } from "./PeriodStepper";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -26,16 +25,14 @@ export const MonthSelector = ({ month, year, onChange }: MonthSelectorProps) => 
   };
 
   return (
-    <div className="flex items-center gap-2">
-      <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={prev} aria-label="Previous month">
-        <ChevronLeft className="h-4 w-4" />
-      </Button>
-      <span className="min-w-[130px] text-center text-sm font-medium text-[var(--color-foreground)]">
-        {MONTH_NAMES[month - 1]} {year}
-      </span>
-      <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={next} aria-label="Next month">
-        <ChevronRight className="h-4 w-4" />
-      </Button>
-    </div>
+    <PeriodStepper
+      label={`${MONTH_NAMES[month - 1]} ${year}`}
+      periodKey={`${year}-${month}`}
+      onPrev={prev}
+      onNext={next}
+      prevLabel="Previous month"
+      nextLabel="Next month"
+      minWidthClass="min-w-[130px]"
+    />
   );
 };

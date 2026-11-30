@@ -4,6 +4,8 @@ import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { formatCurrency } from "@/lib/currency/format";
+import { cn } from "@/lib/utils";
+import { STAGGER_STEP_MS } from "@/constants/motion.constants";
 import type { BudgetComplianceMonth } from "@/types/budget.types";
 
 const MONTH_NAMES = [
@@ -56,16 +58,29 @@ export const BudgetComplianceGrid = ({
         {isLoading ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: 12 }).map((_, i) => (
-              <Skeleton key={i} className="h-20 rounded-lg" />
+              <Skeleton key={i} className="h-24 rounded-[var(--radius-control)]" />
             ))}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {months.map(({ month, totalBudgeted, totalSpent, budgetMet, hasData, isFuture }) => (
+            {months.map(({ month, totalBudgeted, totalSpent, budgetMet, hasData, isFuture }, index) => (
               <div
                 key={month}
-                className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3 space-y-2"
+                className={cn(
+                  "relative animate-rise-in space-y-2 overflow-hidden rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3",
+                  isFuture && "opacity-60"
+                )}
+                style={{ animationDelay: `${index * (STAGGER_STEP_MS / 2)}ms` }}
               >
+                {hasData && !isFuture && (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute inset-x-0 top-0 h-0.5",
+                      budgetMet ? "bg-[var(--color-success)]" : "bg-[var(--color-danger)]"
+                    )}
+                  />
+                )}
                 <p className="text-xs font-semibold text-[var(--color-muted-foreground)] uppercase tracking-wide">
                   {MONTH_NAMES[month - 1]}
                 </p>
@@ -81,7 +96,7 @@ export const BudgetComplianceGrid = ({
                 )}
 
                 {hasData && !isFuture && (
-                  <div className="space-y-0.5">
+                  <div className="num space-y-0.5">
                     <p className="text-xs text-[var(--color-muted-foreground)]">
                       Spent{" "}
                       <span className="font-medium text-[var(--color-foreground)]">

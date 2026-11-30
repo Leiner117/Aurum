@@ -13,6 +13,10 @@ import type { CreateAccountInput, UpdateAccountInput } from "@/types/account.typ
 export interface AccountsViewModelReturn {
   accounts: ReturnType<typeof useAppSelector<ReturnType<typeof useAppSelector>>>;
   isLoading: boolean;
+  /** Loading with nothing cached yet — show skeletons */
+  isInitialLoading: boolean;
+  /** Refetching while cached data stays on screen */
+  isRefreshing: boolean;
   error: string | null;
   createAccount: (data: CreateAccountInput) => Promise<boolean>;
   updateAccount: (data: UpdateAccountInput) => Promise<boolean>;
@@ -51,5 +55,8 @@ export const useAccountsViewModel = () => {
 
   const refetch = () => dispatch(fetchAccountsThunk());
 
-  return { accounts, isLoading, error, createAccount, updateAccount, deleteAccount, refetch };
+  const isInitialLoading = isLoading && accounts.length === 0;
+  const isRefreshing = isLoading && accounts.length > 0;
+
+  return { accounts, isLoading, isInitialLoading, isRefreshing, error, createAccount, updateAccount, deleteAccount, refetch };
 };

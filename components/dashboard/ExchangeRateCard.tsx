@@ -24,9 +24,9 @@ export const ExchangeRateCard = ({
     : null;
 
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-3">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/10">
-        <ArrowLeftRight className="h-4 w-4 text-[var(--color-primary)]" />
+    <div className="flex animate-rise-in items-center gap-4 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-3 shadow-e1 [animation-delay:160ms]">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)]">
+        <ArrowLeftRight className="h-4 w-4 text-[var(--color-primary-text)]" />
       </div>
 
       <div className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-1">
@@ -36,11 +36,11 @@ export const ExchangeRateCard = ({
 
         {isLoading || buyRate === null ? (
           <div className="flex gap-4">
-            <div className="h-4 w-28 animate-pulse rounded bg-[var(--color-muted)]" />
-            <div className="h-4 w-28 animate-pulse rounded bg-[var(--color-muted)]" />
+            <div className="shimmer h-5 w-28 rounded" />
+            <div className="shimmer h-5 w-28 rounded" />
           </div>
         ) : (
-          <div className="flex flex-wrap gap-x-6 gap-y-1">
+          <div className="num flex animate-fade-in flex-wrap gap-x-6 gap-y-1">
             <span className="text-sm text-[var(--color-foreground)]">
               <span className="text-[var(--color-muted-foreground)]">Compra</span>{" "}
               <span className="font-semibold">₡{formatColones(buyRate)}</span>
@@ -56,7 +56,7 @@ export const ExchangeRateCard = ({
       </div>
 
       {updatedLabel && (
-        <p className="hidden text-xs text-[var(--color-muted-foreground)] sm:block shrink-0">
+        <p className="num hidden shrink-0 text-xs text-[var(--color-muted-foreground)] sm:block">
           {updatedLabel}
         </p>
       )}

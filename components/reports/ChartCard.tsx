@@ -1,6 +1,7 @@
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/utils";
+import { CHART_HEIGHT } from "./chart.theme";
 
 interface ChartCardProps {
   title: string;
@@ -8,9 +9,18 @@ interface ChartCardProps {
   children: React.ReactNode;
   action?: React.ReactNode;
   className?: string;
+  /** Skeleton height while loading — match the chart to avoid layout shift */
+  skeletonHeight?: number;
 }
 
-export const ChartCard = ({ title, isLoading, children, action, className }: ChartCardProps) => {
+export const ChartCard = ({
+  title,
+  isLoading,
+  children,
+  action,
+  className,
+  skeletonHeight = CHART_HEIGHT.bar,
+}: ChartCardProps) => {
   return (
     <Card className={cn("flex flex-col", className)}>
       <CardHeader>
@@ -19,11 +29,9 @@ export const ChartCard = ({ title, isLoading, children, action, className }: Cha
       </CardHeader>
       <CardBody className="flex-1">
         {isLoading ? (
-          <div className="space-y-2">
-            <Skeleton className="h-48 w-full" />
-          </div>
+          <Skeleton className="w-full rounded-xl" style={{ height: skeletonHeight }} />
         ) : (
-          children
+          <div className="animate-fade-in">{children}</div>
         )}
       </CardBody>
     </Card>

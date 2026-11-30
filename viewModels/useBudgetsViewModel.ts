@@ -30,6 +30,10 @@ export interface BudgetsViewModelReturn {
   budgets: ReturnType<typeof useAppSelector<ReturnType<typeof useAppSelector>>>;
   summaries: BudgetSummary[];
   isLoading: boolean;
+  /** Loading with nothing cached yet — show skeletons */
+  isInitialLoading: boolean;
+  /** Refetching while cached data stays on screen */
+  isRefreshing: boolean;
   isSummaryLoading: boolean;
   error: string | null;
   selectedMonth: number;
@@ -174,10 +178,15 @@ export const useBudgetsViewModel = () => {
     );
   };
 
+  const isInitialLoading = isLoading && summaries.length === 0;
+  const isRefreshing = isLoading && summaries.length > 0;
+
   return {
     budgets,
     summaries,
     isLoading,
+    isInitialLoading,
+    isRefreshing,
     isSummaryLoading,
     error,
     selectedMonth,

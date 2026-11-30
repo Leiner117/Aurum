@@ -1,5 +1,5 @@
-import { PageSpinner } from "@/components/ui/Spinner";
+import { PageSkeleton } from "@/components/layout/PageSkeleton";
 
 export default function Loading() {
-  return <PageSpinner />;
+  return <PageSkeleton variant="charts" />;
 }

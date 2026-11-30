@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { hapticTap } from "@/lib/native/haptics";
 
 interface SwitchProps {
   checked: boolean;
@@ -16,17 +17,21 @@ export const Switch = ({ checked, onChange, disabled, label }: SwitchProps) => (
     aria-checked={checked}
     aria-label={label}
     disabled={disabled}
-    onClick={() => onChange(!checked)}
+    onClick={() => {
+      hapticTap();
+      onChange(!checked);
+    }}
     className={cn(
-      "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors",
-      "focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2",
+      "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent",
+      "transition-colors duration-200 ease-out-soft",
       "disabled:cursor-not-allowed disabled:opacity-50",
-      checked ? "bg-[var(--color-primary)]" : "bg-[var(--color-border)]"
+      checked ? "bg-[var(--color-primary)]" : "bg-[var(--color-border-strong)]"
     )}
   >
     <span
       className={cn(
-        "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform",
+        "pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-e1",
+        "transition-transform duration-300 ease-spring",
         checked ? "translate-x-5" : "translate-x-0"
       )}
     />

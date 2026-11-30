@@ -5,6 +5,8 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
+import { FIELD_BASE_CLASSES } from "@/components/ui/field.styles";
+import { cn } from "@/lib/utils";
 import { EXPENSE_SORT_OPTIONS } from "@/constants/expenses.constants";
 import type { ExpenseFilters } from "@/types/expense.types";
 import type { Category } from "@/types/category.types";
@@ -43,13 +45,14 @@ export const ExpenseFiltersBar = ({ filters, categories, onChange }: ExpenseFilt
       {/* Main row */}
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted-foreground)]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-muted-foreground)]" />
           <input
-            type="text"
+            type="search"
+            aria-label="Search expenses"
             placeholder="Search expenses..."
             value={filters.search ?? ""}
             onChange={(e) => onChange({ ...filters, search: e.target.value })}
-            className="h-10 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] pl-9 pr-3 text-sm text-[var(--color-foreground)] placeholder:text-[var(--color-muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+            className={cn(FIELD_BASE_CLASSES, "pl-9")}
           />
         </div>
         <Select
@@ -62,13 +65,17 @@ export const ExpenseFiltersBar = ({ filters, categories, onChange }: ExpenseFilt
           variant="secondary"
           size="sm"
           onClick={() => setShowAdvanced((v) => !v)}
-          className="shrink-0"
+          aria-expanded={showAdvanced}
+          className={cn("relative h-11 shrink-0 sm:h-10", showAdvanced && "border-[var(--color-gold-500)]")}
         >
           <SlidersHorizontal className="h-4 w-4" />
           Filters
+          {hasActiveFilters && (
+            <span className="absolute -right-1 -top-1 h-2.5 w-2.5 animate-pop rounded-full bg-[var(--color-primary)] ring-2 ring-[var(--color-background)]" aria-hidden="true" />
+          )}
         </Button>
         {hasActiveFilters && (
-          <Button variant="ghost" size="sm" onClick={handleReset} className="shrink-0">
+          <Button variant="ghost" size="sm" onClick={handleReset} className="h-11 shrink-0 animate-fade-in sm:h-10">
             <X className="h-4 w-4" />
             Clear
           </Button>
@@ -77,7 +84,7 @@ export const ExpenseFiltersBar = ({ filters, categories, onChange }: ExpenseFilt
 
       {/* Advanced filters */}
       {showAdvanced && (
-        <div className="grid grid-cols-1 gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] p-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid origin-top animate-scale-in grid-cols-1 gap-3 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-muted)] p-3 sm:grid-cols-2 lg:grid-cols-4">
           <Select
             label="Category"
             options={categoryOptions}

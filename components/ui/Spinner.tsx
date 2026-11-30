@@ -13,6 +13,8 @@ const SIZE_CLASSES = {
 
 export const Spinner = ({ size = "md", className }: SpinnerProps) => (
   <div
+    role="status"
+    aria-label="Loading"
     className={cn(
       "animate-spin rounded-full",
       "border-[var(--color-border)] border-t-[var(--color-primary)]",
@@ -27,7 +29,7 @@ interface PageSpinnerProps {
 }
 
 export const PageSpinner = ({ className }: PageSpinnerProps) => (
-  <div className={cn("flex flex-1 items-center justify-center py-24", className)}>
+  <div className={cn("flex flex-1 animate-fade-in items-center justify-center py-24", className)}>
     <Spinner size="lg" />
   </div>
 );
