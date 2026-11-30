@@ -2,10 +2,11 @@ import { cn } from "@/lib/utils";
 
 interface SkeletonProps {
   className?: string;
+  style?: React.CSSProperties;
 }
 
-export const Skeleton = ({ className }: SkeletonProps) => {
-  return <div aria-hidden="true" className={cn("shimmer rounded-md", className)} />;
+export const Skeleton = ({ className, style }: SkeletonProps) => {
+  return <div aria-hidden="true" style={style} className={cn("shimmer rounded-md", className)} />;
 };
 
 export const SkeletonCard = () => {

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { STAGGER_MAX_ITEMS, STAGGER_STEP_MS } from "@/constants/motion.constants";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { CategoryIcon } from "./CategoryIcon";
@@ -46,11 +48,15 @@ export const CategoryList = ({
   return (
     <>
       <ul className="divide-y divide-[var(--color-border)]">
-        {categories.map((cat) => (
-          <li key={cat.id} className="flex items-center gap-2 py-3">
+        {categories.map((cat, index) => (
+          <li
+            key={cat.id}
+            className="cv-auto flex animate-rise-in items-center gap-2 py-3"
+            style={{ animationDelay: `${Math.min(index, STAGGER_MAX_ITEMS) * STAGGER_STEP_MS}ms` }}
+          >
             {/* Icon bubble */}
             <div
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
               style={{ backgroundColor: cat.color + "22" }}
             >
               <CategoryIcon name={cat.icon} className="h-4 w-4" color={cat.color} />
@@ -72,26 +78,17 @@ export const CategoryList = ({
 
             {/* Actions */}
             <div className="flex shrink-0 items-center gap-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0"
-                onClick={() => setEditTarget(cat)}
-                disabled={isLoading}
-                aria-label="Edit category"
-              >
+              <IconButton label="Edit category" onClick={() => setEditTarget(cat)} disabled={isLoading}>
                 <Pencil className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0 text-[var(--color-danger)] hover:text-[var(--color-danger)]"
+              </IconButton>
+              <IconButton
+                label="Delete category"
+                variant="danger"
                 onClick={() => setDeleteTarget(cat)}
                 disabled={isLoading}
-                aria-label="Delete category"
               >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
+                <Trash2 className="h-3.5 w-3.5 text-[var(--color-danger)]" />
+              </IconButton>
             </div>
           </li>
         ))}

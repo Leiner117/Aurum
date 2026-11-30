@@ -6,7 +6,11 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { PageSpinner } from "@/components/ui/Spinner";
+import { SkeletonCard } from "@/components/ui/Skeleton";
+import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
+import { cn } from "@/lib/utils";
+import { STAGGER_MAX_ITEMS, STAGGER_STEP_MS } from "@/constants/motion.constants";
+import type { BudgetPeriodType } from "@/types/budget.types";
 import { BudgetCard } from "@/components/budgets/BudgetCard";
 import { BudgetForm } from "@/components/budgets/BudgetForm";
 import { MonthSelector } from "@/components/budgets/MonthSelector";
@@ -20,6 +24,11 @@ import { useCategoriesViewModel } from "@/viewModels/useCategoriesViewModel";
 import { useToast } from "@/providers/ToastProvider";
 import type { BudgetInput, MonthlyIncomeInput } from "@/lib/validators";
 
+const PERIOD_OPTIONS: SegmentedOption<BudgetPeriodType>[] = [
+  { value: "monthly", label: "Monthly" },
+  { value: "weekly", label: "Weekly" },
+];
+
 const BudgetsPage = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isIncomeOpen, setIsIncomeOpen] = useState(false);
@@ -28,7 +37,8 @@ const BudgetsPage = () => {
 
   const {
     summaries,
-    isLoading,
+    isInitialLoading,
+    isRefreshing,
     selectedMonth,
     selectedYear,
     selectedPeriodType,
@@ -99,23 +109,14 @@ const BudgetsPage = () => {
 
       {/* Period type toggle + navigator */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {/* Period toggle */}
-          <div className="flex rounded-lg border border-[var(--color-border)] p-1 gap-1">
-            {(["monthly", "weekly"] as const).map((type) => (
-              <button
-                key={type}
-                onClick={() => setPeriodType(type)}
-                className={`rounded-md px-3 py-1 text-sm font-medium capitalize transition-colors ${
-                  selectedPeriodType === type
-                    ? "bg-[var(--color-primary)] text-white"
-                    : "text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
-                }`}
-              >
-                {type}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            options={PERIOD_OPTIONS}
+            value={selectedPeriodType}
+            onChange={setPeriodType}
+            ariaLabel="Budget period"
+          />
 
           {/* Time navigator */}
           {selectedPeriodType === "monthly" ? (
@@ -125,7 +126,7 @@ const BudgetsPage = () => {
           )}
         </div>
 
-        <p className="text-sm text-[var(--color-muted-foreground)]">
+        <p className="num text-sm text-[var(--color-muted-foreground)]">
           {summaries.length} budget{summaries.length !== 1 ? "s" : ""}
         </p>
       </div>
@@ -148,8 +149,12 @@ const BudgetsPage = () => {
       )}
 
       {/* Budget cards grid */}
-      {isLoading ? (
-        <PageSpinner />
+      {isInitialLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }, (_, i) => (
+            <SkeletonCard key={i} />
+          ))}
+        </div>
       ) : summaries.length === 0 ? (
         <EmptyState
           icon={<Target className="h-6 w-6" />}
@@ -159,10 +164,19 @@ const BudgetsPage = () => {
           onAction={() => setIsCreateOpen(true)}
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {summaries.map((summary) => (
-            <BudgetCard
+        <div
+          className={cn(
+            "grid gap-4 transition-opacity duration-200 sm:grid-cols-2 lg:grid-cols-3",
+            isRefreshing && "opacity-60"
+          )}
+        >
+          {summaries.map((summary, index) => (
+            <div
               key={summary.id}
+              className="animate-rise-in"
+              style={{ animationDelay: `${Math.min(index, STAGGER_MAX_ITEMS) * STAGGER_STEP_MS}ms` }}
+            >
+            <BudgetCard
               summary={summary}
               categories={categories}
               onUpdate={async (data) => {
@@ -178,6 +192,7 @@ const BudgetsPage = () => {
                 return ok;
               }}
             />
+            </div>
           ))}
         </div>
       )}

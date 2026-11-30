@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { ChevronDown, X } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { AvailableCategory } from "@/viewModels/useReportsViewModel";
 
@@ -42,11 +42,13 @@ export const CategoryFilter = ({ categories, selected, onChange }: CategoryFilte
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
         className={cn(
-          "flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
-          "border-[var(--color-border)] bg-[var(--color-muted)] text-[var(--color-foreground)]",
-          "hover:bg-[var(--color-surface)]",
-          selected.length > 0 && "border-[var(--color-primary)] bg-[var(--color-primary)]/10"
+          "flex h-8 items-center gap-1.5 rounded-[var(--radius-control)] border px-3 text-xs font-medium transition-colors duration-200",
+          "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-foreground)] shadow-e1",
+          "hover:border-[var(--color-border-strong)]",
+          selected.length > 0 && "border-[var(--color-primary)] bg-[var(--color-primary-soft)]"
         )}
       >
         <span>{label}</span>
@@ -61,22 +63,28 @@ export const CategoryFilter = ({ categories, selected, onChange }: CategoryFilte
         )}
         <ChevronDown
           className={cn(
-            "h-3 w-3 transition-transform text-[var(--color-muted-foreground)]",
+            "h-3 w-3 text-[var(--color-muted-foreground)] transition-transform duration-200 ease-out-soft",
             open && "rotate-180"
           )}
         />
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-20 mt-1 min-w-48 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-lg">
+        <div
+          role="listbox"
+          aria-multiselectable="true"
+          className="absolute left-0 top-full z-20 mt-1.5 max-h-72 min-w-48 origin-top-left animate-scale-in overflow-y-auto rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-raised)] p-1 shadow-e3"
+        >
           {categories.map((cat) => {
             const isSelected = selected.includes(cat.key);
             return (
               <button
                 key={cat.key}
+                role="option"
+                aria-selected={isSelected}
                 onClick={() => toggle(cat.key)}
                 className={cn(
-                  "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors",
+                  "flex w-full items-center gap-2 rounded-[var(--radius-control)] px-3 py-2.5 text-left text-xs transition-colors duration-150",
                   isSelected
                     ? "bg-[var(--color-muted)] text-[var(--color-foreground)]"
                     : "text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)] hover:text-[var(--color-foreground)]"
@@ -88,7 +96,7 @@ export const CategoryFilter = ({ categories, selected, onChange }: CategoryFilte
                 />
                 <span className="flex-1 truncate">{cat.name}</span>
                 {isSelected && (
-                  <span className="text-[var(--color-primary)] text-[10px] font-bold">✓</span>
+                  <Check className="h-3.5 w-3.5 animate-pop text-[var(--color-primary-text)]" aria-hidden="true" />
                 )}
               </button>
             );

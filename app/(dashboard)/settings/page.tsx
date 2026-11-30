@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
+import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { MonthlyIncomeModal } from "@/components/budgets/MonthlyIncomeModal";
 import { useCurrencyViewModel } from "@/viewModels/useCurrencyViewModel";
 import { useTheme } from "@/providers/ThemeProvider";
@@ -20,11 +21,13 @@ import { ApiTokenSection } from "@/components/settings/ApiTokenSection";
 import { NotificationSettingsSection } from "@/components/settings/NotificationSettingsSection";
 import { SecuritySettingsSection } from "@/components/settings/SecuritySettingsSection";
 
-const THEME_OPTIONS = [
+type ThemeChoice = "light" | "dark" | "system";
+
+const THEME_OPTIONS: SegmentedOption<ThemeChoice>[] = [
   { label: "Light", value: "light", icon: <Sun className="h-4 w-4" /> },
   { label: "Dark", value: "dark", icon: <Moon className="h-4 w-4" /> },
   { label: "System", value: "system", icon: <Monitor className="h-4 w-4" /> },
-] as const;
+];
 
 const currencyOptions = SUPPORTED_CURRENCIES.map((c) => ({
   label: `${c.code} — ${c.name} (${c.symbol})`,
@@ -64,7 +67,7 @@ const SettingsPage = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-lg">
+    <div className="max-w-lg space-y-6 [&>*]:animate-rise-in [&>*:nth-child(2)]:[animation-delay:40ms] [&>*:nth-child(3)]:[animation-delay:80ms] [&>*:nth-child(4)]:[animation-delay:120ms] [&>*:nth-child(n+5)]:[animation-delay:160ms]">
       <PageHeader title="Settings" description="Manage your preferences." />
 
       {/* Monthly income */}
@@ -76,7 +79,7 @@ const SettingsPage = () => {
         </CardHeader>
         <CardBody>
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-[var(--color-muted-foreground)]">
+            <p className="num text-sm text-[var(--color-muted-foreground)]">
               {monthlyIncome !== null && monthlyIncome !== undefined
                 ? formatCurrency(monthlyIncome, monthlyIncomeCurrency)
                 : "Not set — used to calculate savings and budget compliance."}
@@ -118,22 +121,13 @@ const SettingsPage = () => {
           </h2>
         </CardHeader>
         <CardBody>
-          <div className="flex gap-2">
-            {THEME_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                onClick={() => setTheme(opt.value)}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-lg border py-2.5 text-sm font-medium transition-colors ${
-                  theme === opt.value
-                    ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
-                    : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted-foreground)] hover:bg-[var(--color-surface-hover)]"
-                }`}
-              >
-                {opt.icon}
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            options={THEME_OPTIONS}
+            value={theme}
+            onChange={setTheme}
+            ariaLabel="Theme"
+            className="w-full [&_button]:py-2"
+          />
         </CardBody>
       </Card>
 

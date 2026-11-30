@@ -15,6 +15,10 @@ import type { Account } from "@/types/account";
 export interface TransfersViewModelReturn {
   transfers: Transfer[];
   isLoading: boolean;
+  /** Loading with nothing cached yet — show skeletons */
+  isInitialLoading: boolean;
+  /** Refetching while cached data stays on screen */
+  isRefreshing: boolean;
   error: string | null;
   createTransfer: (data: TransferInput, accounts: Account[]) => Promise<boolean>;
   deleteTransfer: (id: string) => Promise<boolean>;
@@ -68,5 +72,8 @@ export const useTransfersViewModel = (): TransfersViewModelReturn => {
 
   const refetch = () => dispatch(fetchTransfersThunk());
 
-  return { transfers, isLoading, error, createTransfer, deleteTransfer, refetch };
+  const isInitialLoading = isLoading && transfers.length === 0;
+  const isRefreshing = isLoading && transfers.length > 0;
+
+  return { transfers, isLoading, isInitialLoading, isRefreshing, error, createTransfer, deleteTransfer, refetch };
 };

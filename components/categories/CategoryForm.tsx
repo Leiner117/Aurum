@@ -73,11 +73,11 @@ export const CategoryForm = ({
               type="button"
               onClick={() => setValue("type", t, { shouldValidate: true })}
               className={cn(
-                "flex-1 rounded-lg border px-3 py-2 text-sm font-medium capitalize transition-colors",
+                "pressable flex-1 rounded-[var(--radius-control)] border px-3 py-2 text-sm font-medium capitalize transition-colors duration-200",
                 type === t
                   ? t === "expense"
-                    ? "border-[var(--color-danger)] bg-red-50 text-[var(--color-danger)] dark:bg-red-900/20"
-                    : "border-[var(--color-success)] bg-green-50 text-[var(--color-success)] dark:bg-green-900/20"
+                    ? "border-[var(--color-danger)] bg-[var(--color-danger-soft)] text-[var(--color-danger-text)]"
+                    : "border-[var(--color-success)] bg-[var(--color-success-soft)] text-[var(--color-success-text)]"
                   : "border-[var(--color-border)] text-[var(--color-muted-foreground)] hover:bg-[var(--color-surface-hover)]"
               )}
             >

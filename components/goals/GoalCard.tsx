@@ -3,6 +3,7 @@
 import { Trash2, PiggyBank, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card, CardBody } from "@/components/ui/Card";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { CategoryIcon } from "@/components/categories/CategoryIcon";
 import { formatCurrency } from "@/lib/currency/format";
 import { formatDate } from "@/lib/utils";
@@ -21,8 +22,8 @@ export const GoalCard = ({ goal, onContribute, onEdit, onDelete }: GoalCardProps
     : 0;
 
   return (
-    <Card>
-      <CardBody className="space-y-4">
+    <Card className="h-full transition-[border-color,box-shadow] duration-200 hover:border-[var(--color-border-strong)] hover:shadow-e2">
+      <CardBody className="flex h-full flex-col gap-4">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -40,34 +41,35 @@ export const GoalCard = ({ goal, onContribute, onEdit, onDelete }: GoalCardProps
             </div>
           </div>
           {goal.is_completed && (
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-green-500" />
+            <span className="relative shrink-0">
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 animate-ping rounded-full bg-[var(--color-primary)] opacity-30 [animation-iteration-count:1]"
+              />
+              <CheckCircle2 className="relative h-5 w-5 animate-pop text-[var(--color-success)]" aria-label="Completed" />
+            </span>
           )}
         </div>
 
         {/* Progress bar */}
         <div className="space-y-1.5">
-          <div className="flex justify-between text-xs text-[var(--color-muted-foreground)]">
+          <div className="num flex justify-between text-xs text-[var(--color-muted-foreground)]">
             <span>{formatCurrency(goal.current_amount, goal.currency)}</span>
-            <span>{pct}%</span>
+            <span className="font-semibold text-[var(--color-foreground)]">{pct}%</span>
             <span>{formatCurrency(goal.target_amount, goal.currency)}</span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-border)]">
-            <div
-              className="h-full rounded-full transition-all duration-500"
-              style={{ width: `${pct}%`, backgroundColor: goal.color }}
-            />
-          </div>
+          <ProgressBar value={pct} color={goal.color} label={`${goal.name} progress`} />
         </div>
 
         {/* Target date */}
         {goal.target_date && (
-          <p className="text-xs text-[var(--color-muted-foreground)]">
+          <p className="num text-xs text-[var(--color-muted-foreground)]">
             Target: {formatDate(goal.target_date)}
           </p>
         )}
 
         {/* Actions */}
-        <div className="flex gap-2 pt-1">
+        <div className="mt-auto flex gap-2 pt-1">
           {!goal.is_completed && (
             <Button size="sm" onClick={() => onContribute(goal)} className="flex-1">
               <PiggyBank className="h-4 w-4" />
@@ -77,7 +79,7 @@ export const GoalCard = ({ goal, onContribute, onEdit, onDelete }: GoalCardProps
           <Button size="sm" variant="secondary" onClick={() => onEdit(goal)}>
             Edit
           </Button>
-          <Button size="sm" variant="danger" onClick={() => onDelete(goal.id)}>
+          <Button size="sm" variant="danger" onClick={() => onDelete(goal.id)} aria-label="Delete goal">
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>

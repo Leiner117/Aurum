@@ -12,6 +12,13 @@ import { BUDGET_ALERT_THRESHOLD_DEFAULT } from "@/constants/budgets.constants";
 import { getISOWeeksInYear } from "@/lib/week-utils";
 import type { BudgetSummary } from "@/types/budget.types";
 import type { Category } from "@/types/category.types";
+import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
+import type { BudgetPeriodType } from "@/types/budget.types";
+
+const PERIOD_TYPE_OPTIONS: SegmentedOption<BudgetPeriodType>[] = [
+  { value: "monthly", label: "Monthly" },
+  { value: "weekly", label: "Weekly" },
+];
 
 const MONTH_OPTIONS = [
   { label: "January", value: "1" }, { label: "February", value: "2" },
@@ -138,22 +145,13 @@ export const BudgetForm = ({
         name="period_type"
         control={control}
         render={({ field }) => (
-          <div className="flex rounded-lg border border-[var(--color-border)] p-1 gap-1">
-            {(["monthly", "weekly"] as const).map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => field.onChange(type)}
-                className={`flex-1 rounded-md py-1.5 text-sm font-medium capitalize transition-colors ${
-                  field.value === type
-                    ? "bg-[var(--color-primary)] text-white"
-                    : "text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
-                }`}
-              >
-                {type}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            options={PERIOD_TYPE_OPTIONS}
+            value={field.value}
+            onChange={field.onChange}
+            ariaLabel="Budget period"
+            className="w-full"
+          />
         )}
       />
 

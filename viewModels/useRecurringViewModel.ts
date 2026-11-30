@@ -18,6 +18,10 @@ import type {
 export interface RecurringViewModelReturn {
   recurring: ReturnType<typeof useAppSelector<ReturnType<typeof useAppSelector>>>;
   isLoading: boolean;
+  /** Loading with nothing cached yet — show skeletons */
+  isInitialLoading: boolean;
+  /** Refetching while cached data stays on screen */
+  isRefreshing: boolean;
   isProcessing: boolean;
   error: string | null;
   generatedCount: number;
@@ -63,9 +67,14 @@ export const useRecurringViewModel = () => {
 
   const refetch = () => dispatch(fetchRecurringThunk());
 
+  const isInitialLoading = isLoading && recurring.length === 0;
+  const isRefreshing = isLoading && recurring.length > 0;
+
   return {
     recurring,
     isLoading,
+    isInitialLoading,
+    isRefreshing,
     isProcessing,
     error,
     generatedCount,

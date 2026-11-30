@@ -4,9 +4,15 @@ import { Download } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { ChartCard } from "@/components/reports/ChartCard";
-import { SpendingByCategoryChart } from "@/components/reports/SpendingByCategoryChart";
-import { MonthlyTrendChart } from "@/components/reports/MonthlyTrendChart";
-import { DailySpendingChart } from "@/components/reports/DailySpendingChart";
+import {
+  SpendingByCategoryChart,
+  MonthlyTrendChart,
+  DailySpendingChart,
+} from "@/components/reports/LazyCharts";
+import { CHART_HEIGHT } from "@/components/reports/chart.theme";
+import { SummaryCard } from "@/components/layout/SummaryCard";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { CalendarDays, TrendingDown, TrendingUp, Sigma } from "lucide-react";
 import { PeriodSelector } from "@/components/reports/PeriodSelector";
 import { CategoryFilter } from "@/components/reports/CategoryFilter";
 import { ExpenseListTable } from "@/components/reports/ExpenseListTable";
@@ -30,6 +36,7 @@ const ReportsPage = () => {
     totalLastMonth,
     totalPeriod,
     isLoading,
+    isInitialLoading,
     monthsBack,
     selectedCategoryIds,
     expenseSortBy,
@@ -43,6 +50,7 @@ const ReportsPage = () => {
   const monthLabel = format(new Date(), "MMMM yyyy");
   const diff = totalThisMonth - totalLastMonth;
   const diffSign = diff >= 0 ? "+" : "";
+  const money = (n: number) => formatCurrency(n, defaultCurrency);
 
   const handleExport = async () => {
     const filename = `expenses-${format(new Date(), "yyyy-MM")}.csv`;
@@ -84,46 +92,48 @@ const ReportsPage = () => {
       />
 
       {/* Summary row */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-          <p className="text-xs text-[var(--color-muted-foreground)]">{monthLabel}</p>
-          <p className="mt-1 text-xl font-semibold text-[var(--color-foreground)]">
-            {formatCurrency(totalThisMonth, defaultCurrency)}
-          </p>
-        </div>
-        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-          <p className="text-xs text-[var(--color-muted-foreground)]">vs last month</p>
-          <p
-            className={`mt-1 text-xl font-semibold ${
-              diff > 0 ? "text-[var(--color-danger)]" : "text-[var(--color-success)]"
-            }`}
-          >
-            {diffSign}{formatCurrency(Math.abs(diff), defaultCurrency)}
-          </p>
-        </div>
-        <div className="col-span-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:col-span-1">
-          <p className="text-xs text-[var(--color-muted-foreground)]">Period total</p>
-          <p className="mt-1 text-xl font-semibold text-[var(--color-foreground)]">
-            {formatCurrency(totalPeriod, defaultCurrency)}
-          </p>
-        </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <SummaryCard
+          title={monthLabel}
+          value={formatCurrency(totalThisMonth, defaultCurrency)}
+          numericValue={totalThisMonth}
+          formatValue={money}
+          icon={<CalendarDays className="h-5 w-5" />}
+        />
+        <SummaryCard
+          title="vs last month"
+          value={`${diffSign}${formatCurrency(Math.abs(diff), defaultCurrency)}`}
+          numericValue={Math.abs(diff)}
+          formatValue={(n) => `${diffSign}${money(n)}`}
+          icon={diff > 0 ? <TrendingUp className="h-5 w-5" /> : <TrendingDown className="h-5 w-5" />}
+          className={diff > 0 ? "[&_.num]:text-[var(--color-danger-text)]" : "[&_.num]:text-[var(--color-success-text)]"}
+          enterDelayMs={40}
+        />
+        <SummaryCard
+          title="Period total"
+          value={formatCurrency(totalPeriod, defaultCurrency)}
+          numericValue={totalPeriod}
+          formatValue={money}
+          icon={<Sigma className="h-5 w-5" />}
+          enterDelayMs={80}
+        />
       </div>
 
       {/* Charts grid */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard title="Spending by Category" isLoading={isLoading}>
+        <ChartCard title="Spending by Category" isLoading={isInitialLoading} skeletonHeight={CHART_HEIGHT.pie}>
           <SpendingByCategoryChart data={categorySpending} currency={defaultCurrency} />
         </ChartCard>
 
-        <ChartCard title="Monthly Comparison" isLoading={isLoading}>
+        <ChartCard title="Monthly Comparison" isLoading={isInitialLoading}>
           <MonthlyTrendChart data={monthlyTrend} currency={defaultCurrency} />
         </ChartCard>
 
-        <ChartCard title={`Daily Spending — ${monthLabel}`} isLoading={isLoading}>
+        <ChartCard title={`Daily Spending — ${monthLabel}`} isLoading={isInitialLoading}>
           <DailySpendingChart data={dailySpending} currency={defaultCurrency} />
         </ChartCard>
 
-        <ChartCard title="Top Categories" isLoading={isLoading}>
+        <ChartCard title="Top Categories" isLoading={isInitialLoading}>
           <ul className="space-y-3">
             {categorySpending.slice(0, 6).map((cat) => {
               const maxTotal = categorySpending[0]?.total ?? 1;
@@ -132,14 +142,9 @@ const ReportsPage = () => {
                 <li key={cat.category_id ?? "none"} className="space-y-1">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-[var(--color-foreground)]">{cat.category_name}</span>
-                    <span className="font-medium">{formatCurrency(cat.total, defaultCurrency)}</span>
+                    <span className="num font-medium">{formatCurrency(cat.total, defaultCurrency)}</span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-muted)]">
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{ width: `${pct}%`, backgroundColor: cat.category_color }}
-                    />
-                  </div>
+                  <ProgressBar value={pct} color={cat.category_color} className="h-1.5" label={cat.category_name} />
                 </li>
               );
             })}
@@ -153,7 +158,7 @@ const ReportsPage = () => {
       </div>
 
       {/* Expense list */}
-      <ChartCard title="All Expenses" isLoading={isLoading}>
+      <ChartCard title="All Expenses" isLoading={isInitialLoading}>
         <ExpenseListTable
           expenses={sortedExpenses}
           currency={defaultCurrency}

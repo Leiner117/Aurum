@@ -5,7 +5,8 @@ import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { Spinner } from "@/components/ui/Spinner";
+import { SkeletonCard } from "@/components/ui/Skeleton";
+import { STAGGER_MAX_ITEMS, STAGGER_STEP_MS } from "@/constants/motion.constants";
 import { GoalCard } from "@/components/goals/GoalCard";
 import { GoalForm } from "@/components/goals/GoalForm";
 import { GoalContributionForm } from "@/components/goals/GoalContributionForm";
@@ -24,7 +25,7 @@ const GoalsPage = () => {
   const [formLoading, setFormLoading] = useState(false);
   const { showToast } = useToast();
 
-  const { goals, isLoading, createGoal, updateGoal, deleteGoal, contribute } = useGoalsViewModel();
+  const { goals, isInitialLoading, createGoal, updateGoal, deleteGoal, contribute } = useGoalsViewModel();
   const { accounts } = useAccountsViewModel();
   const { defaultCurrency } = useCurrencyViewModel();
 
@@ -95,30 +96,37 @@ const GoalsPage = () => {
         }
       />
 
-      {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Spinner size="lg" />
+      {isInitialLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }, (_, i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       ) : goals.length === 0 ? (
-        <div className="py-16 text-center">
+        <div className="animate-rise-in py-16 text-center">
           <p className="text-[var(--color-muted-foreground)]">No goals yet. Create your first savings goal!</p>
         </div>
       ) : (
         <div className="space-y-6">
           {activeGoals.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-[var(--color-muted-foreground)] uppercase tracking-wide">
+              <h2 className="num text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
                 Active ({activeGoals.length})
               </h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {activeGoals.map((goal) => (
-                  <GoalCard
+                {activeGoals.map((goal, index) => (
+                  <div
                     key={goal.id}
-                    goal={goal}
-                    onContribute={openContribute}
-                    onEdit={openEdit}
-                    onDelete={handleDelete}
-                  />
+                    className="animate-rise-in"
+                    style={{ animationDelay: `${Math.min(index, STAGGER_MAX_ITEMS) * STAGGER_STEP_MS}ms` }}
+                  >
+                    <GoalCard
+                      goal={goal}
+                      onContribute={openContribute}
+                      onEdit={openEdit}
+                      onDelete={handleDelete}
+                    />
+                  </div>
                 ))}
               </div>
             </div>
@@ -126,18 +134,23 @@ const GoalsPage = () => {
 
           {completedGoals.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-[var(--color-muted-foreground)] uppercase tracking-wide">
+              <h2 className="num text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
                 Completed ({completedGoals.length})
               </h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {completedGoals.map((goal) => (
-                  <GoalCard
+                {completedGoals.map((goal, index) => (
+                  <div
                     key={goal.id}
-                    goal={goal}
-                    onContribute={openContribute}
-                    onEdit={openEdit}
-                    onDelete={handleDelete}
-                  />
+                    className="animate-rise-in"
+                    style={{ animationDelay: `${Math.min(index, STAGGER_MAX_ITEMS) * STAGGER_STEP_MS}ms` }}
+                  >
+                    <GoalCard
+                      goal={goal}
+                      onContribute={openContribute}
+                      onEdit={openEdit}
+                      onDelete={handleDelete}
+                    />
+                  </div>
                 ))}
               </div>
             </div>

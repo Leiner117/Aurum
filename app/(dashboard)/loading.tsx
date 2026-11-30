@@ -1,5 +1,5 @@
-import { PageSpinner } from "@/components/ui/Spinner";
+import { PageSkeleton } from "@/components/layout/PageSkeleton";
 
-export default function DashboardLoading() {
-  return <PageSpinner />;
+export default function Loading() {
+  return <PageSkeleton variant="dashboard" />;
 }

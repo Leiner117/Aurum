@@ -13,6 +13,10 @@ import type { CreateCategoryInput, UpdateCategoryInput } from "@/types/category.
 export interface CategoriesViewModelReturn {
   categories: ReturnType<typeof useAppSelector<ReturnType<typeof useAppSelector>>>;
   isLoading: boolean;
+  /** Loading with nothing cached yet — show skeletons */
+  isInitialLoading: boolean;
+  /** Refetching while cached data stays on screen */
+  isRefreshing: boolean;
   error: string | null;
   createCategory: (data: CreateCategoryInput) => Promise<boolean>;
   updateCategory: (data: UpdateCategoryInput) => Promise<boolean>;
@@ -45,5 +49,8 @@ export const useCategoriesViewModel = () => {
 
   const refetch = () => dispatch(fetchCategoriesThunk());
 
-  return { categories, isLoading, error, createCategory, updateCategory, deleteCategory, refetch };
+  const isInitialLoading = isLoading && categories.length === 0;
+  const isRefreshing = isLoading && categories.length > 0;
+
+  return { categories, isLoading, isInitialLoading, isRefreshing, error, createCategory, updateCategory, deleteCategory, refetch };
 };

@@ -34,10 +34,11 @@ export const ExpenseListTable = ({
             <button
               key={opt.value}
               onClick={() => onSortChange(opt.value)}
+              aria-pressed={sortBy === opt.value}
               className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                "rounded-full px-3 py-1 text-xs font-medium transition-colors duration-200",
                 sortBy === opt.value
-                  ? "bg-[var(--color-primary)] text-white"
+                  ? "bg-[var(--color-primary)] text-[var(--color-primary-foreground)] shadow-e1"
                   : "bg-[var(--color-muted)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
               )}
             >
@@ -45,17 +46,17 @@ export const ExpenseListTable = ({
             </button>
           ))}
         </div>
-        <span className="ml-auto text-xs text-[var(--color-muted-foreground)]">
+        <span className="num ml-auto text-xs text-[var(--color-muted-foreground)]">
           {expenses.length} expense{expenses.length !== 1 ? "s" : ""}
         </span>
       </div>
 
-      <div className="max-h-96 overflow-y-auto rounded-xl border border-[var(--color-border)]">
+      <div className="scroll-area max-h-96 overflow-y-auto rounded-[var(--radius-control)] border border-[var(--color-border)]">
         <div className="divide-y divide-[var(--color-border)]">
           {expenses.map((expense) => (
             <div
               key={expense.id}
-              className="flex items-center gap-3 bg-[var(--color-surface)] px-4 py-3"
+              className="cv-auto flex items-center gap-3 bg-[var(--color-surface)] px-4 py-3 transition-colors duration-150 hover:bg-[var(--color-surface-hover)]"
             >
               <span
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -65,11 +66,11 @@ export const ExpenseListTable = ({
                 <p className="truncate text-sm text-[var(--color-foreground)]">
                   {expense.description}
                 </p>
-                <p className="text-xs text-[var(--color-muted-foreground)]">
+                <p className="num text-xs text-[var(--color-muted-foreground)]">
                   {expense.category_name} · {format(parseISO(expense.date), "MMM d, yyyy")}
                 </p>
               </div>
-              <span className="shrink-0 text-sm font-semibold text-[var(--color-foreground)]">
+              <span className="num shrink-0 text-sm font-semibold text-[var(--color-foreground)]">
                 {formatCurrency(expense.amount, currency)}
               </span>
             </div>

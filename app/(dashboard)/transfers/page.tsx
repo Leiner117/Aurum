@@ -5,7 +5,7 @@ import { ArrowLeftRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { Spinner } from "@/components/ui/Spinner";
+import { SkeletonRow } from "@/components/ui/Skeleton";
 import { Card, CardBody } from "@/components/ui/Card";
 import { TransferForm } from "@/components/transfers/TransferForm";
 import { TransferList } from "@/components/transfers/TransferList";
@@ -20,7 +20,7 @@ const TransfersPage = () => {
   const [formLoading, setFormLoading] = useState(false);
   const { showToast } = useToast();
 
-  const { transfers, isLoading, createTransfer, deleteTransfer } = useTransfersViewModel();
+  const { transfers, isInitialLoading, createTransfer, deleteTransfer } = useTransfersViewModel();
   const { accounts } = useAccountsViewModel();
   const { convert, defaultCurrency } = useCurrencyViewModel();
 
@@ -65,11 +65,13 @@ const TransfersPage = () => {
         </p>
       )}
 
-      <Card>
+      <Card className="overflow-hidden">
         <CardBody className="p-0">
-          {isLoading ? (
-            <div className="flex justify-center py-8">
-              <Spinner />
+          {isInitialLoading ? (
+            <div className="divide-y divide-[var(--color-border)] px-5">
+              {Array.from({ length: 4 }, (_, i) => (
+                <SkeletonRow key={i} />
+              ))}
             </div>
           ) : (
             <TransferList

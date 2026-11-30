@@ -16,21 +16,21 @@ export const PageHeader = ({
   return (
     <div
       className={cn(
-        "flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
         className
       )}
     >
-      <div>
-        <h1 className="text-xl font-semibold text-[var(--color-foreground)]">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--color-foreground)]">
           {title}
         </h1>
         {description && (
-          <p className="mt-0.5 text-sm text-[var(--color-muted-foreground)]">
+          <p className="num mt-0.5 text-sm text-[var(--color-muted-foreground)]">
             {description}
           </p>
         )}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 };

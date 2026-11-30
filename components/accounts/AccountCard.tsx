@@ -3,6 +3,8 @@
 import { Pencil, Trash2, Landmark, CreditCard, PiggyBank, Wallet } from "lucide-react";
 import { formatCurrency } from "@/lib/currency/format";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { IconButton } from "@/components/ui/IconButton";
 import type { Account } from "@/types/account.types";
 
 interface AccountCardProps {
@@ -37,19 +39,22 @@ export const AccountCard = ({
   const isNegative = account.balance < 0;
 
   return (
-    <div className={cn("flex items-center gap-3 px-4 py-3 transition-opacity", !isSelected && "opacity-60")}>
+    <div
+      className={cn(
+        "flex items-center gap-3 px-4 py-3 transition-[opacity,background-color] duration-200 hover:bg-[var(--color-surface-hover)]",
+        !isSelected && "opacity-60"
+      )}
+    >
       {/* Include in total */}
-      <input
-        type="checkbox"
+      <Checkbox
         checked={isSelected}
         onChange={() => onToggleSelect(account.id)}
-        className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--color-primary)]"
         aria-label={`Include ${account.name} in total`}
       />
 
       {/* Icon */}
       <div
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white shadow-e1 ring-2 ring-[var(--color-surface)]"
         style={{ backgroundColor: account.color }}
       >
         {ACCOUNT_TYPE_ICONS[account.type] ?? <Wallet className="h-5 w-5" />}
@@ -66,8 +71,8 @@ export const AccountCard = ({
         <div className="text-right">
           <p
             className={cn(
-              "text-sm font-semibold tabular-nums",
-              isNegative ? "text-[var(--color-danger)]" : "text-[var(--color-foreground)]"
+              "num text-sm font-semibold",
+              isNegative ? "text-[var(--color-danger-text)]" : "text-[var(--color-foreground)]"
             )}
           >
             {formatCurrency(account.balance, account.currency)}
@@ -75,20 +80,12 @@ export const AccountCard = ({
           <p className="text-xs text-[var(--color-muted-foreground)]">{account.currency}</p>
         </div>
         <div className="flex items-center gap-0.5">
-          <button
-            onClick={() => onEdit(account)}
-            className="rounded-lg p-1.5 text-[var(--color-muted-foreground)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-foreground)] transition-colors"
-            aria-label="Edit account"
-          >
+          <IconButton label="Edit account" onClick={() => onEdit(account)}>
             <Pencil className="h-4 w-4" />
-          </button>
-          <button
-            onClick={() => onDelete(account.id)}
-            className="rounded-lg p-1.5 text-[var(--color-muted-foreground)] hover:bg-red-500/10 hover:text-[var(--color-danger)] transition-colors"
-            aria-label="Delete account"
-          >
+          </IconButton>
+          <IconButton label="Delete account" variant="danger" onClick={() => onDelete(account.id)}>
             <Trash2 className="h-4 w-4" />
-          </button>
+          </IconButton>
         </div>
       </div>
     </div>

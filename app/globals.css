@@ -262,6 +262,16 @@ body {
   animation: var(--animate-shimmer);
 }
 
+/* Period navigator label (PeriodStepper) */
+@keyframes period-in-next {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes period-in-prev {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: none; }
+}
+
 /* Theme switch cross-fade (document.startViewTransition) */
 ::view-transition-old(root),
 ::view-transition-new(root) {

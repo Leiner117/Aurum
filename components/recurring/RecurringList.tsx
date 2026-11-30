@@ -2,7 +2,9 @@
 
 import { Pencil, Trash2, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { cn } from "@/lib/utils";
+import { STAGGER_MAX_ITEMS, STAGGER_STEP_MS } from "@/constants/motion.constants";
 import { CategoryIcon } from "@/components/categories/CategoryIcon";
 import { formatCurrency } from "@/lib/currency/format";
 import { formatDate } from "@/lib/utils";
@@ -44,11 +46,18 @@ export const RecurringList = ({
 }: RecurringListProps) => {
   return (
     <ul className="divide-y divide-[var(--color-border)] px-0">
-      {items.map((item) => (
-        <li key={item.id} className="flex items-start gap-3 px-4 py-4">
+      {items.map((item, index) => (
+        <li
+          key={item.id}
+          className="cv-auto flex animate-rise-in items-start gap-3 px-4 py-4 transition-colors duration-150 hover:bg-[var(--color-surface-hover)]"
+          style={{ animationDelay: `${Math.min(index, STAGGER_MAX_ITEMS) * STAGGER_STEP_MS}ms` }}
+        >
           {/* Category icon */}
           <div
-            className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+            className={cn(
+              "mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-opacity duration-200",
+              !item.is_active && "opacity-50"
+            )}
             style={{
               backgroundColor: item.category
                 ? `${item.category.color}22`
@@ -82,7 +91,7 @@ export const RecurringList = ({
                 {item.is_active ? "Active" : "Paused"}
               </Badge>
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--color-muted-foreground)]">
+            <div className="num mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--color-muted-foreground)]">
               <span>{frequencyLabel(item)}</span>
               {item.category && <span>{item.category.name}</span>}
               <span>Next: {formatDate(item.next_date)}</span>
@@ -91,30 +100,30 @@ export const RecurringList = ({
 
           {/* Amount + actions — stacked vertically on mobile, inline on desktop */}
           <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-0">
-            <span className="text-sm font-semibold tabular-nums text-[var(--color-foreground)] sm:mr-2">
+            <span className="num text-sm font-semibold text-[var(--color-foreground)] sm:mr-2">
               {formatCurrency(item.amount, item.currency)}
             </span>
             <div className="flex items-center">
-              <Button
-                size="sm"
-                variant="ghost"
-                title={item.is_active ? "Pause" : "Activate"}
+              <IconButton
+                label={item.is_active ? "Pause" : "Activate"}
+                aria-pressed={item.is_active}
                 onClick={() => onToggleActive(item.id, !item.is_active)}
               >
                 <RefreshCw
-                  className={`h-3.5 w-3.5 ${
+                  className={cn(
+                    "h-3.5 w-3.5 transition-[color,transform] duration-300 ease-out-soft",
                     item.is_active
-                      ? "text-[var(--color-primary)]"
+                      ? "rotate-180 text-[var(--color-primary)]"
                       : "text-[var(--color-muted-foreground)]"
-                  }`}
+                  )}
                 />
-              </Button>
-              <Button size="sm" variant="ghost" title="Edit" onClick={() => onEdit(item)}>
+              </IconButton>
+              <IconButton label="Edit" onClick={() => onEdit(item)}>
                 <Pencil className="h-3.5 w-3.5" />
-              </Button>
-              <Button size="sm" variant="ghost" title="Delete" onClick={() => onDelete(item.id)}>
+              </IconButton>
+              <IconButton label="Delete" variant="danger" onClick={() => onDelete(item.id)}>
                 <Trash2 className="h-3.5 w-3.5 text-[var(--color-danger)]" />
-              </Button>
+              </IconButton>
             </div>
           </div>
         </li>

@@ -1,38 +1,24 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 
-const PERIODS = [
-  { label: "Monthly", months: 1 },
-  { label: "6 Months", months: 6 },
-  { label: "Annual", months: 12 },
-] as const;
+const PERIODS: SegmentedOption<string>[] = [
+  { label: "Monthly", value: "1" },
+  { label: "6 Months", value: "6" },
+  { label: "Annual", value: "12" },
+];
 
 interface PeriodSelectorProps {
   value: number;
   onChange: (months: number) => void;
 }
 
-export const PeriodSelector = ({ value, onChange }: PeriodSelectorProps) => {
-  return (
-    <div className="flex rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] p-0.5">
-      {PERIODS.map((period) => {
-        const isActive = value === period.months;
-        return (
-          <button
-            key={period.months}
-            onClick={() => onChange(period.months)}
-            className={cn(
-              "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-              isActive
-                ? "bg-[var(--color-surface)] text-[var(--color-foreground)] shadow-sm"
-                : "text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
-            )}
-          >
-            {period.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-};
+export const PeriodSelector = ({ value, onChange }: PeriodSelectorProps) => (
+  <SegmentedControl
+    options={PERIODS}
+    value={String(value)}
+    onChange={(v) => onChange(Number(v))}
+    ariaLabel="Report period"
+    className="[&_button]:px-3 [&_button]:text-xs"
+  />
+);

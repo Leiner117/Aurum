@@ -42,6 +42,12 @@ export const Modal = ({ isOpen, onClose, title, children, size = "md" }: ModalPr
     if (isOpen) setDragDismissed(false);
   }, [isOpen]);
 
+  // Keep showing the last content while the exit animation plays, even if the
+  // parent already cleared the data it renders (e.g. `{editItem && <Form />}`)
+  const lastContent = useRef({ title, children });
+  if (isOpen) lastContent.current = { title, children };
+  const shown = isOpen ? { title, children } : lastContent.current;
+
   useBackHandler(isOpen, onClose);
   useScrollLock(isOpen);
   useFocusTrap(panelRef, isOpen);
@@ -90,7 +96,7 @@ export const Modal = ({ isOpen, onClose, title, children, size = "md" }: ModalPr
         )}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-label={shown.title}
         tabIndex={-1}
       >
         {!isDesktop && (
@@ -98,7 +104,7 @@ export const Modal = ({ isOpen, onClose, title, children, size = "md" }: ModalPr
             <span className="h-1.5 w-10 rounded-full bg-[var(--color-border-strong)]" aria-hidden="true" />
           </div>
         )}
-        {title && (
+        {shown.title && (
           <div
             {...(!isDesktop ? drag : {})}
             className={cn(
@@ -106,7 +112,7 @@ export const Modal = ({ isOpen, onClose, title, children, size = "md" }: ModalPr
               isDesktop ? "py-4" : "touch-none pb-3 pt-1"
             )}
           >
-            <h2 className="text-base font-semibold text-[var(--color-foreground)]">{title}</h2>
+            <h2 className="text-base font-semibold text-[var(--color-foreground)]">{shown.title}</h2>
             <button
               onClick={onClose}
               onPointerDown={(e) => e.stopPropagation()}
@@ -117,7 +123,7 @@ export const Modal = ({ isOpen, onClose, title, children, size = "md" }: ModalPr
             </button>
           </div>
         )}
-        <div className="scroll-area overflow-y-auto px-5 py-4">{children}</div>
+        <div className="scroll-area overflow-y-auto px-5 py-4">{shown.children}</div>
       </div>
     </div>,
     document.body

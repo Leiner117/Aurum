@@ -6,7 +6,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
-import { Spinner } from "@/components/ui/Spinner";
+import { SkeletonRow } from "@/components/ui/Skeleton";
+import { cn } from "@/lib/utils";
 import { AccountList } from "@/components/accounts/AccountList";
 import { AccountForm } from "@/components/accounts/AccountForm";
 import { AccountsTotalCard } from "@/components/accounts/AccountsTotalCard";
@@ -24,7 +25,7 @@ export default function AccountsPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const { showToast } = useToast();
 
-  const { accounts, isLoading, createAccount, updateAccount, deleteAccount } =
+  const { accounts, isInitialLoading, isRefreshing, createAccount, updateAccount, deleteAccount } =
     useAccountsViewModel();
   const selection = useAccountSelectionViewModel(accounts);
   const accountsTotal = useAccountsTotalViewModel(selection.selectedAccounts);
@@ -76,7 +77,7 @@ export default function AccountsPage() {
       />
 
       {/* Total balance card */}
-      {!isLoading && accounts.length > 0 && (
+      {!isInitialLoading && accounts.length > 0 && (
         <AccountsTotalCard
           total={accountsTotal.total}
           currency={accountsTotal.currency}
@@ -91,11 +92,13 @@ export default function AccountsPage() {
         />
       )}
 
-      <Card>
-        <CardBody className="p-0">
-          {isLoading ? (
-            <div className="flex justify-center py-10">
-              <Spinner />
+      <Card className="overflow-hidden">
+        <CardBody className={cn("p-0 transition-opacity duration-200", isRefreshing && "opacity-60")}>
+          {isInitialLoading ? (
+            <div className="divide-y divide-[var(--color-border)] px-4">
+              {Array.from({ length: 4 }, (_, i) => (
+                <SkeletonRow key={i} />
+              ))}
             </div>
           ) : (
             <AccountList

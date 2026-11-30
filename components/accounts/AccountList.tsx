@@ -3,6 +3,7 @@
 import { AccountCard } from "./AccountCard";
 import { Landmark } from "lucide-react";
 import type { Account } from "@/types/account.types";
+import { STAGGER_MAX_ITEMS, STAGGER_STEP_MS } from "@/constants/motion.constants";
 
 interface AccountListProps {
   accounts: Account[];
@@ -21,9 +22,9 @@ export const AccountList = ({
 }: AccountListProps) => {
   if (!accounts.length) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-surface-hover)]">
-          <Landmark className="h-6 w-6 text-[var(--color-muted-foreground)]" />
+      <div className="flex animate-rise-in flex-col items-center justify-center py-16 text-center">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-primary-soft)]">
+          <Landmark className="h-6 w-6 text-[var(--color-primary-text)]" />
         </div>
         <p className="text-sm font-medium text-[var(--color-foreground)]">No accounts yet</p>
         <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
@@ -35,15 +36,20 @@ export const AccountList = ({
 
   return (
     <div className="divide-y divide-[var(--color-border)]">
-      {accounts.map((account) => (
-        <AccountCard
+      {accounts.map((account, index) => (
+        <div
           key={account.id}
+          className="animate-rise-in"
+          style={{ animationDelay: `${Math.min(index, STAGGER_MAX_ITEMS) * STAGGER_STEP_MS}ms` }}
+        >
+        <AccountCard
           account={account}
           onEdit={onEdit}
           onDelete={onDelete}
           isSelected={isSelected(account.id)}
           onToggleSelect={onToggleSelect}
         />
+        </div>
       ))}
     </div>
   );

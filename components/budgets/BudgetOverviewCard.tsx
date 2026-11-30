@@ -2,7 +2,8 @@
 
 import { Pencil, TrendingUp, Wallet, PiggyBank } from "lucide-react";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { formatCurrency } from "@/lib/currency/format";
 import type { BudgetOverview } from "@/types/budget.types";
@@ -44,17 +45,11 @@ export const BudgetOverviewCard = ({ overview, onEditIncome, isLoading }: Budget
             <span>Monthly income</span>
           </div>
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 w-7 p-0"
-              onClick={onEditIncome}
-              aria-label="Edit monthly income"
-            >
+            <IconButton label="Edit monthly income" onClick={onEditIncome}>
               <Pencil className="h-3.5 w-3.5" />
-            </Button>
+            </IconButton>
             {monthlyIncome !== null ? (
-              <span className="font-semibold text-[var(--color-foreground)]">
+              <span className="num font-semibold text-[var(--color-foreground)]">
                 {formatCurrency(monthlyIncome, monthlyIncomeCurrency)}
               </span>
             ) : (
@@ -74,7 +69,7 @@ export const BudgetOverviewCard = ({ overview, onEditIncome, isLoading }: Budget
               )}
             </span>
           </div>
-          <span className="font-semibold text-[var(--color-foreground)]">
+          <span className="num font-semibold text-[var(--color-foreground)]">
             {formatCurrency(totalBudgeted, currency)}
           </span>
         </div>
@@ -87,10 +82,10 @@ export const BudgetOverviewCard = ({ overview, onEditIncome, isLoading }: Budget
           </div>
           {impliedSavings !== null ? (
             <span
-              className={`font-semibold ${
+              className={`num font-semibold ${
                 impliedSavings >= 0
-                  ? "text-[var(--color-success)]"
-                  : "text-[var(--color-danger)]"
+                  ? "text-[var(--color-success-text)]"
+                  : "text-[var(--color-danger-text)]"
               }`}
             >
               {formatCurrency(impliedSavings, currency)}
@@ -102,7 +97,7 @@ export const BudgetOverviewCard = ({ overview, onEditIncome, isLoading }: Budget
           ) : (
             <button
               onClick={onEditIncome}
-              className="text-xs text-[var(--color-primary)] hover:underline"
+              className="text-xs font-medium text-[var(--color-primary-text)] hover:underline"
             >
               Set income to see savings
             </button>
@@ -112,13 +107,8 @@ export const BudgetOverviewCard = ({ overview, onEditIncome, isLoading }: Budget
         {/* Income allocation bar — only when currencies match */}
         {impliedSavings !== null && monthlyIncome !== null && monthlyIncome > 0 && (
           <div className="pt-1">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-border)]">
-              <div
-                className="h-full rounded-full bg-[var(--color-primary)] transition-all"
-                style={{ width: `${Math.min((totalBudgeted / monthlyIncome) * 100, 100)}%` }}
-              />
-            </div>
-            <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
+            <ProgressBar value={(totalBudgeted / monthlyIncome) * 100} label="Income allocated" />
+            <p className="num mt-1.5 text-xs text-[var(--color-muted-foreground)]">
               {Math.round((totalBudgeted / monthlyIncome) * 100)}% of income allocated
             </p>
           </div>

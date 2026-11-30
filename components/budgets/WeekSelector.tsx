@@ -1,8 +1,7 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/Button";
 import { formatWeekLabel, getISOWeeksInYear } from "@/lib/week-utils";
+import { PeriodStepper } from "./PeriodStepper";
 
 interface WeekSelectorProps {
   week: number;
@@ -29,16 +28,14 @@ export const WeekSelector = ({ week, year, onChange }: WeekSelectorProps) => {
   };
 
   return (
-    <div className="flex items-center gap-2">
-      <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={prev} aria-label="Previous week">
-        <ChevronLeft className="h-4 w-4" />
-      </Button>
-      <span className="min-w-[200px] text-center text-sm font-medium text-[var(--color-foreground)]">
-        {formatWeekLabel(week, year)}, {year}
-      </span>
-      <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={next} aria-label="Next week">
-        <ChevronRight className="h-4 w-4" />
-      </Button>
-    </div>
+    <PeriodStepper
+      label={`${formatWeekLabel(week, year)}, ${year}`}
+      periodKey={`${year}-w${week}`}
+      onPrev={prev}
+      onNext={next}
+      prevLabel="Previous week"
+      nextLabel="Next week"
+      minWidthClass="min-w-[200px]"
+    />
   );
 };
