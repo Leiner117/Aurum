@@ -12,7 +12,7 @@ import { AccountForm } from "@/components/accounts/AccountForm";
 import { AccountsTotalCard } from "@/components/accounts/AccountsTotalCard";
 import { useAccountsViewModel } from "@/viewModels/useAccountsViewModel";
 import { useAccountSelectionViewModel } from "@/viewModels/useAccountSelectionViewModel";
-import { useCurrencyViewModel } from "@/viewModels/useCurrencyViewModel";
+import { useAccountsTotalViewModel } from "@/viewModels/useAccountsTotalViewModel";
 import { useToast } from "@/providers/ToastProvider";
 import type { AccountInput } from "@/lib/validators";
 import type { Account } from "@/types/account.types";
@@ -26,14 +26,8 @@ export default function AccountsPage() {
 
   const { accounts, isLoading, createAccount, updateAccount, deleteAccount } =
     useAccountsViewModel();
-  const { convert, defaultCurrency, isLoadingRates, rates } = useCurrencyViewModel();
-
   const selection = useAccountSelectionViewModel(accounts);
-
-  const totalBalance = selection.selectedAccounts.reduce(
-    (sum, a) => sum + convert(a.balance, a.currency),
-    0
-  );
+  const accountsTotal = useAccountsTotalViewModel(selection.selectedAccounts);
 
   const handleCreate = async (data: AccountInput) => {
     setIsSubmitting(true);
@@ -84,9 +78,11 @@ export default function AccountsPage() {
       {/* Total balance card */}
       {!isLoading && accounts.length > 0 && (
         <AccountsTotalCard
-          total={totalBalance}
-          currency={defaultCurrency}
-          isLoadingRates={isLoadingRates || !Object.keys(rates).length}
+          total={accountsTotal.total}
+          currency={accountsTotal.currency}
+          currencyOptions={accountsTotal.currencyOptions}
+          onCurrencyChange={accountsTotal.setCurrency}
+          isLoadingRates={accountsTotal.isLoadingRates}
           selectedCount={selection.selectedAccounts.length}
           totalCount={accounts.length}
           isAllSelected={selection.isAllSelected}
