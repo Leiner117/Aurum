@@ -29,7 +29,7 @@ export default function LoginPage() {
           Don&apos;t have an account?{" "}
           <Link
             href={ROUTES.REGISTER}
-            className="font-medium text-[var(--color-primary)] hover:underline"
+            className="font-medium text-[var(--color-primary-text)] hover:underline"
           >
             Sign up
           </Link>

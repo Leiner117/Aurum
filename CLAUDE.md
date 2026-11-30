@@ -32,6 +32,19 @@
 - Dark mode uses variant approach in CSS: `@custom-variant dark (&:where(.dark, .dark *));`
 - Toggle dark mode by adding/removing `dark` class on `<html>` element.
 
+## Design System & Motion
+- Tokens live in `app/globals.css` (`@theme`): gold scale (`--color-gold-*`), soft status colors (`--color-success-soft`, `--color-danger-text`, …), radii (`--radius-control|card|sheet`), elevation (`shadow-e1|e2|e3`), easings (`ease-out-soft`, `ease-spring`) and keyframes (`animate-fade-in`, `animate-rise-in`, `animate-sheet-in`, …). Never hardcode Tailwind palette colors (`green-100`, `red-50`) — use the tokens.
+- Gold as **text** uses `--color-primary-text` (readable in light mode); text on gold surfaces uses `--color-primary-foreground` (dark). Never `text-white` on the primary color.
+- Animate only `transform` and `opacity`. Progress bars use `components/ui/ProgressBar` (scaleX), never animated `width`. No `transition-all`.
+- Exit animations: `usePresence` (`lib/ui/use-presence.ts`) keeps an element mounted while it plays its exit keyframe. No animation libraries (framer-motion etc.).
+- Every animation must respect `prefers-reduced-motion` (handled globally in `globals.css`; JS-driven ones check `prefersReducedMotion()`).
+- Motion timings for JS live in `constants/motion.constants.ts`.
+- Money and counts use the `num` utility (tabular digits).
+- Icon-only buttons use `components/ui/IconButton` (44px touch target, required `label`).
+- `Modal` is a bottom sheet on phones (drag down to close) and a dialog on ≥640px; it is portaled to `<body>`, traps focus and locks the `<main>` scroll container (`SCROLL_ROOT_ID`).
+- Loading: show skeletons only when there is no cached data (`isInitialLoading` from the ViewModel); while refetching cached data (`isRefreshing`) keep the content on screen. Route `loading.tsx` files use `PageSkeleton`. Never a full-page spinner.
+- Heavy client libraries (Recharts) are loaded via `next/dynamic` (`components/reports/LazyCharts.tsx`) behind same-size skeletons; skeletons must match the final height (zero layout shift).
+
 ## Supabase
 - 3 separate clients: `lib/supabase/client.ts` (browser), `lib/supabase/server.ts` (server), `lib/supabase/middleware.ts`
 - RLS enforced on all tables — never bypass with service role on client
@@ -50,4 +63,9 @@
 - Recharts v3 Tooltip `formatter`: value is `ValueType | undefined`, not `number` — use `Number(value ?? 0)` to cast safely
 - Recharts requires `"use client"` — all chart components must be client components
 - For DB-computed shapes (RPC results), define a dedicated type matching the exact column names returned instead of extending table row types
+- `tailwindcss-animate` is NOT installed — classes like `animate-in`/`slide-in-from-*` do nothing. Use the keyframes defined in `globals.css`
+- Tailwind v4 emits `@keyframes` declared inside `@theme` only when referenced by an `--animate-*` token — add one per keyframe instead of using `animate-[name_…]`
+- Constants imported by Server Components must not live in `"use client"` files (they become client references) — put them in `constants/`
+- Theme is applied before first paint by the inline script in `app/layout.tsx`; it reads the same `finance-app-theme` key as `ThemeProvider`
+- Next.js 16 already optimizes `lucide-react`, `date-fns` and `recharts` imports by default (`optimizePackageImports`); `experimental.viewTransition` is not production-ready — page transitions use `app/(dashboard)/template.tsx`
 - Next.js 16 uses Turbopack by default for BOTH `next dev` AND `next build` — Turbopack does NOT support `@tailwindcss/postcss` or webpack plugins like `@ducanh2912/next-pwa`. Always use `--webpack` flag on both commands (already set in package.json). Flag is `--webpack` not `--no-turbopack` (that flag doesn't exist in Next.js 16)

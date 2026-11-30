@@ -36,8 +36,8 @@ export const ExchangeRateCard = ({
 
         {isLoading || buyRate === null ? (
           <div className="flex gap-4">
-            <div className="shimmer h-4 w-28 rounded" />
-            <div className="shimmer h-4 w-28 rounded" />
+            <div className="shimmer h-5 w-28 rounded" />
+            <div className="shimmer h-5 w-28 rounded" />
           </div>
         ) : (
           <div className="num flex animate-fade-in flex-wrap gap-x-6 gap-y-1">

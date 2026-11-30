@@ -29,7 +29,7 @@ export default function RegisterPage() {
           Already have an account?{" "}
           <Link
             href={ROUTES.LOGIN}
-            className="font-medium text-[var(--color-primary)] hover:underline"
+            className="font-medium text-[var(--color-primary-text)] hover:underline"
           >
             Sign in
           </Link>

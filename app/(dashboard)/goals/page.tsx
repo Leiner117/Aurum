@@ -6,8 +6,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { SkeletonCard } from "@/components/ui/Skeleton";
-import { STAGGER_MAX_ITEMS, STAGGER_STEP_MS } from "@/constants/motion.constants";
-import { GoalCard } from "@/components/goals/GoalCard";
+import { GoalSection } from "@/components/goals/GoalSection";
 import { GoalForm } from "@/components/goals/GoalForm";
 import { GoalContributionForm } from "@/components/goals/GoalContributionForm";
 import { useGoalsViewModel } from "@/viewModels/useGoalsViewModel";
@@ -108,53 +107,20 @@ const GoalsPage = () => {
         </div>
       ) : (
         <div className="space-y-6">
-          {activeGoals.length > 0 && (
-            <div className="space-y-3">
-              <h2 className="num text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-                Active ({activeGoals.length})
-              </h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {activeGoals.map((goal, index) => (
-                  <div
-                    key={goal.id}
-                    className="animate-rise-in"
-                    style={{ animationDelay: `${Math.min(index, STAGGER_MAX_ITEMS) * STAGGER_STEP_MS}ms` }}
-                  >
-                    <GoalCard
-                      goal={goal}
-                      onContribute={openContribute}
-                      onEdit={openEdit}
-                      onDelete={handleDelete}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {completedGoals.length > 0 && (
-            <div className="space-y-3">
-              <h2 className="num text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-                Completed ({completedGoals.length})
-              </h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {completedGoals.map((goal, index) => (
-                  <div
-                    key={goal.id}
-                    className="animate-rise-in"
-                    style={{ animationDelay: `${Math.min(index, STAGGER_MAX_ITEMS) * STAGGER_STEP_MS}ms` }}
-                  >
-                    <GoalCard
-                      goal={goal}
-                      onContribute={openContribute}
-                      onEdit={openEdit}
-                      onDelete={handleDelete}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <GoalSection
+            title="Active"
+            goals={activeGoals}
+            onContribute={openContribute}
+            onEdit={openEdit}
+            onDelete={handleDelete}
+          />
+          <GoalSection
+            title="Completed"
+            goals={completedGoals}
+            onContribute={openContribute}
+            onEdit={openEdit}
+            onDelete={handleDelete}
+          />
         </div>
       )}
 

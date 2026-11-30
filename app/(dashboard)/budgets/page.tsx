@@ -1,17 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Target } from "lucide-react";
+import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { SkeletonCard } from "@/components/ui/Skeleton";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
-import { cn } from "@/lib/utils";
-import { STAGGER_MAX_ITEMS, STAGGER_STEP_MS } from "@/constants/motion.constants";
 import type { BudgetPeriodType } from "@/types/budget.types";
-import { BudgetCard } from "@/components/budgets/BudgetCard";
+import { BudgetGrid } from "@/components/budgets/BudgetGrid";
 import { BudgetForm } from "@/components/budgets/BudgetForm";
 import { MonthSelector } from "@/components/budgets/MonthSelector";
 import { WeekSelector } from "@/components/budgets/WeekSelector";
@@ -137,65 +133,38 @@ const BudgetsPage = () => {
           <BudgetOverviewCard
             overview={overview}
             onEditIncome={() => setIsIncomeOpen(true)}
-            isLoading={isIncomeLoading}
+            isLoading={isIncomeLoading && monthlyIncome === null}
           />
           <BudgetComplianceGrid
             compliance={compliance ?? []}
             year={selectedYear}
             currency={overview.currency}
-            isLoading={isComplianceLoading}
+            isLoading={isComplianceLoading && (compliance ?? []).length === 0}
           />
         </>
       )}
 
       {/* Budget cards grid */}
-      {isInitialLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }, (_, i) => (
-            <SkeletonCard key={i} />
-          ))}
-        </div>
-      ) : summaries.length === 0 ? (
-        <EmptyState
-          icon={<Target className="h-6 w-6" />}
-          title={emptyLabel}
-          description="Create a budget to track spending limits by category."
-          actionLabel="New budget"
-          onAction={() => setIsCreateOpen(true)}
-        />
-      ) : (
-        <div
-          className={cn(
-            "grid gap-4 transition-opacity duration-200 sm:grid-cols-2 lg:grid-cols-3",
-            isRefreshing && "opacity-60"
-          )}
-        >
-          {summaries.map((summary, index) => (
-            <div
-              key={summary.id}
-              className="animate-rise-in"
-              style={{ animationDelay: `${Math.min(index, STAGGER_MAX_ITEMS) * STAGGER_STEP_MS}ms` }}
-            >
-            <BudgetCard
-              summary={summary}
-              categories={categories}
-              onUpdate={async (data) => {
-                const ok = await updateBudget(data);
-                if (ok) showToast("Budget updated", "success");
-                else showToast("Failed to update budget", "error");
-                return ok;
-              }}
-              onDelete={async (id) => {
-                const ok = await deleteBudget(id);
-                if (ok) showToast("Budget deleted", "success");
-                else showToast("Failed to delete budget", "error");
-                return ok;
-              }}
-            />
-            </div>
-          ))}
-        </div>
-      )}
+      <BudgetGrid
+        summaries={summaries}
+        categories={categories}
+        isInitialLoading={isInitialLoading}
+        isRefreshing={isRefreshing}
+        emptyLabel={emptyLabel}
+        onCreate={() => setIsCreateOpen(true)}
+        onUpdate={async (data) => {
+          const ok = await updateBudget(data);
+          if (ok) showToast("Budget updated", "success");
+          else showToast("Failed to update budget", "error");
+          return ok;
+        }}
+        onDelete={async (id) => {
+          const ok = await deleteBudget(id);
+          if (ok) showToast("Budget deleted", "success");
+          else showToast("Failed to delete budget", "error");
+          return ok;
+        }}
+      />
 
       <Modal
         isOpen={isCreateOpen}

@@ -1,6 +1,6 @@
 # Aurum — Plan de refactor de diseño (suavidad, animaciones, rendimiento y componentes)
 
-> Estado: **Propuesta** · Fecha: 2026-11-30 · Alcance: capa de presentación (web + shell Android/Capacitor).
+> Estado: **Aplicado** (2026-11-30) — ver [§10 Resultados](#10-resultados-de-la-implementación) · Alcance: capa de presentación (web + shell Android/Capacitor).
 > Regla de oro: **cambia cómo se ve y cómo se siente, no lo que hace.**
 
 ## 1. Objetivo
@@ -377,3 +377,28 @@ Componentes compartidos que nacen aquí: `TransactionListItem`, `ListItem`, `Cha
 8. `feat/design-polish-a11y` — Fases 7 + 8
 
 Las fases 1–3 ya cambian mucho la sensación de la app sin tocar ninguna página; las 4–5 eliminan la lentitud percibida; la 6 es donde el diseño evoluciona visiblemente.
+
+## 10. Resultados de la implementación
+
+Medido con `next build --webpack` + `next start` contra un Supabase simulado (mismos datos antes/después), Chromium headless.
+
+| Métrica | Antes | Después |
+|---|---|---|
+| JS inicial de `/` (gzip) | 450.8 KB | **354.1 KB** (−21 %) |
+| JS inicial de `/reports` (gzip) | 406.2 KB | **303.2 KB** (−25 %) |
+| JS inicial de `/expenses`, `/accounts`, `/budgets` | ~337–343 KB | ~342–349 KB (+~5.5 KB por los primitivos nuevos) |
+| CLS del Dashboard (escritorio) | 0.0117 | **0.0000** |
+| CLS del Dashboard (móvil) | 0.0005 | **0.0000** |
+| Indicador de carga al volver a una página ya cargada | Spinner | **Ninguno** (contenido en caché al instante) |
+
+Decisiones tomadas durante la implementación:
+
+- **Sin `viewTransition` ni React Compiler**: la documentación de Next 16 desaconseja `viewTransition` en producción; las transiciones de página usan `template.tsx`. El React Compiler queda como mejora opcional futura.
+- **`optimizePackageImports` no se añadió**: Next 16 ya optimiza `lucide-react`, `date-fns` y `recharts` por defecto.
+- **Selectores granulares**: no hizo falta. Los ViewModels seleccionan el slice completo, que solo cambia de referencia cuando cambia su contenido, así que no había re-renders de más.
+- **Categorías** se mantienen como lista (no cuadrícula): con edición, borrado y dos insignias por fila, la lista es más clara en móvil.
+- **Transacciones**: sin agrupar por día, porque el orden lo elige el usuario (fecha o importe) y los separadores por día solo tendrían sentido ordenando por fecha.
+- **Botón primario**: texto oscuro sobre el dorado (antes blanco, contraste ≈ 2.1:1), igual que la navegación activa.
+- **Corrección de un bug existente**: al arrastrar el botón flotante en vertical se movía en sentido contrario al dedo.
+- Fuera de alcance, como indicaba la §5 (Fase 7): deslizar para borrar, pull-to-refresh y pulsación larga.
+- No se pudo perfilar en un Android físico desde este entorno: queda pendiente verificar 60 fps en dispositivo (FAB, hoja inferior, drawer).

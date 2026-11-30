@@ -90,7 +90,7 @@ export const useFloatingMenuViewModel = (): FloatingMenuViewModelReturn => {
     const maxBottom = window.innerHeight - BUTTON_SIZE - EDGE_MARGIN;
     drag.next = {
       right: Math.max(EDGE_MARGIN, Math.min(maxRight, drag.startRight - dx)),
-      bottom: Math.max(EDGE_MARGIN, Math.min(maxBottom, drag.startBottom + dy)),
+      bottom: Math.max(EDGE_MARGIN, Math.min(maxBottom, drag.startBottom - dy)),
     };
     if (drag.frame) return;
     drag.frame = requestAnimationFrame(() => {

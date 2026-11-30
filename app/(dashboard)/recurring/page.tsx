@@ -95,7 +95,7 @@ export default function RecurringPage() {
       {/* Auto-generated banner */}
       {generatedCount > 0 && (
         <div className="flex animate-rise-in items-center gap-2 rounded-[var(--radius-card)] border border-[color-mix(in_srgb,var(--color-primary)_30%,var(--color-border))] bg-[var(--color-primary-soft)] px-4 py-3 text-sm">
-          <Sparkles className="h-4 w-4 shrink-0 text-[var(--color-primary)]" />
+          <Sparkles className="h-4 w-4 shrink-0 text-[var(--color-primary-text)]" />
           <span>
             <strong>{generatedCount}</strong> transaction
             {generatedCount !== 1 ? "s were" : " was"} auto-generated from your recurring
