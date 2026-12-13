@@ -23,7 +23,7 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      // Auto-hides as a safety net (e.g. a web deploy without NativeProvider);
+      // Auto-hides as a safety net (e.g. a web deploy without NativeShell);
       // the web app hides it sooner once mounted
       launchShowDuration: 2500,
       launchAutoHide: true,

@@ -94,7 +94,7 @@ viewModels/usePushNotificationsViewModel.ts
 viewModels/useNativeShellViewModel.ts       # back button, status bar, splash, network
 viewModels/useBiometricLockViewModel.ts
 viewModels/useNotificationPreferencesViewModel.ts
-providers/NativeProvider.tsx                # monta los ViewModels nativos (client)
+components/layout/NativeShell.tsx           # monta los ViewModels nativos (client)
 components/settings/NotificationSettingsSection.tsx
 components/layout/OfflineBanner.tsx
 components/layout/BiometricLockScreen.tsx
@@ -148,7 +148,7 @@ components/layout/BiometricLockScreen.tsx
 | **Nuevo** `android/` | Proyecto nativo generado por `npx cap add android` (versionado en git, excepto builds) | Bajo |
 | **Nuevo** `native-shell/` | `webDir` mínimo: `index.html` + `offline.html` empaquetados | Bajo |
 | `tsconfig.json` | Excluir `android/` y `native-shell/` | Bajo |
-| `app/layout.tsx` | Montar `NativeProvider`; `viewport.viewportFit = "cover"` | Bajo |
+| `app/layout.tsx` | Montar `NativeShell`; `viewport.viewportFit = "cover"` | Bajo |
 | `app/globals.css` | Utilidades de safe area (`pt-[env(safe-area-inset-top)]` etc.) | Medio (revisar en web) |
 | `components/layout/Header.tsx`, `MobileNav.tsx`, `FloatingMenu.tsx` | Padding de safe area arriba/abajo | Medio |
 | `components/ui/Modal.tsx` | Registrar/cerrar con botón atrás (pila de modales) | Medio |

@@ -4,7 +4,8 @@ import "./globals.css";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { ToastProvider } from "@/providers/ToastProvider";
 import { ReduxProvider } from "@/providers/ReduxProvider";
-import { NativeProvider } from "@/providers/NativeProvider";
+import { NativeShell } from "@/components/layout/NativeShell";
+import { AppSplash } from "@/components/layout/AppSplash";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -52,10 +53,10 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full bg-[var(--color-background)] text-[var(--color-foreground)]">
-        <ReduxProvider>
+        <ReduxProvider loading={<AppSplash />}>
           <ThemeProvider>
             <ToastProvider>
-              <NativeProvider>{children}</NativeProvider>
+              <NativeShell>{children}</NativeShell>
             </ToastProvider>
           </ThemeProvider>
         </ReduxProvider>

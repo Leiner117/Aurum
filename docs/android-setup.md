@@ -51,7 +51,7 @@ keytool -genkeypair -v -keystore aurum.jks -alias aurum -keyalg RSA -keysize 204
 ```
 
 ## Qué hace la capa nativa (Fase 1)
-- `providers/NativeProvider.tsx` → `useNativeShellViewModel`: oculta el splash al montar (con auto-ocultado de respaldo a los 2.5 s), ajusta el estilo de las barras del sistema al tema, y maneja el botón atrás (cierra modal/menú → navega atrás → sale en `/`, `/login`, `/register`).
+- `components/layout/NativeShell.tsx` → `useNativeShellViewModel`: oculta el splash al montar (con auto-ocultado de respaldo a los 2.5 s), ajusta el estilo de las barras del sistema al tema, y maneja el botón atrás (cierra modal/menú → navega atrás → sale en `/`, `/login`, `/register`).
 - `lib/native/back-button.ts`: pila de overlays; `Modal`, `MobileNav` y `FloatingMenu` se registran con `useBackHandler`.
 - Pantalla de borde a borde: el layout usa `env(safe-area-inset-*)` (vale `0` en navegadores de escritorio, así que la web no cambia).
 - `OfflineBanner`: aviso cuando no hay conexión (también en la web). Sin red al abrir, se muestra `native-shell/offline.html`.
